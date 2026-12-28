@@ -50,7 +50,7 @@ nav {
   align-items: center;
   gap: 10px;
 }
-.logo img { height: 30px; width: 30px; }
+.logo img { height: 34px; width: 34px; background: rgba(255,255,255,0.94); border-radius: 50%; padding: 3px; object-fit: contain; }
 .logo span { color: var(--cream); }
 
 .nav-links {
