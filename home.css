@@ -102,7 +102,7 @@ button { font-family: inherit; cursor: pointer; }
 .brand-logo {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 0;
   font-family: var(--ff-display);
   font-size: 22px;
   font-weight: 900;
@@ -110,7 +110,7 @@ button { font-family: inherit; cursor: pointer; }
   letter-spacing: 0.02em;
   flex-shrink: 0;
 }
-.brand-logo img { width: 32px; height: 32px; }
+.brand-logo img { width: 32px; height: 32px; margin-right: 10px; }
 .brand-logo span { color: var(--brand); }
 
 .nav-menu {

@@ -48,9 +48,9 @@ nav {
   text-decoration: none;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 0;
 }
-.logo img { height: 34px; width: 34px; background: rgba(255,255,255,0.94); border-radius: 50%; padding: 3px; object-fit: contain; }
+.logo img { height: 34px; width: 34px; margin-right: 10px; background: rgba(255,255,255,0.94); border-radius: 50%; padding: 3px; object-fit: contain; }
 .logo span { color: var(--cream); }
 
 .nav-links {
