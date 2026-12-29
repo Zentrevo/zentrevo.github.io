@@ -1805,3 +1805,39 @@ button { font-family: inherit; cursor: pointer; }
   .zt-f-cols { grid-template-columns: 1fr; }
   .zt-anim-footer { border-radius: 20px 20px 0 0; padding: 38px 18px 28px; }
 }
+
+/* ── MOBILE OPTIMIZATION & CORE WEB VITALS PERFORMANCE ── */
+.sec-block, .live-band, .partners-wrap {
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 500px;
+}
+@media (max-width: 768px) {
+  html, body { overflow-x: hidden; max-width: 100%; }
+  .nav-inner { padding: 0 14px; height: 62px; gap: 10px; }
+  .nav-menu.mobile-open {
+    top: 62px;
+    max-height: calc(100dvh - 62px);
+    overflow-y: auto;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.14);
+    z-index: 450;
+  }
+  .nav-item { width: 100%; }
+  .nav-link { width: 100%; justify-content: space-between; padding: 12px 4px; font-size: 15px; }
+  .nav-item:hover .mega-menu { display: none; }
+  .nav-item.open .mega-menu { display: grid !important; padding: 10px 0 14px; border: none; }
+  .currency-select { display: none; }
+  .btn-nav-cta { padding: 8px 12px; font-size: 12px; }
+  .hero-wrap { padding: 28px 16px 24px; }
+  .hero-center h1 { font-size: 30px; }
+  .trust-strip { gap: 14px; justify-content: flex-start; }
+  .sec-block { padding: 36px 0; }
+  .group-hero, .flight-banner { padding: 24px 18px; min-height: 220px; }
+  .promo-carousel { height: 240px; }
+  .promo-slide { padding: 22px 18px; }
+  .offer-box { padding: 18px; }
+  .offer-card-body { padding: 18px; }
+  .whatsapp-float { right: 14px; bottom: 16px; width: 48px; height: 48px; }
+  #zt-bot-fab { right: 14px !important; bottom: 74px !important; padding: 9px 14px !important; font-size: 12.5px !important; }
+  #zt-lang-switcher { left: 12px !important; bottom: 16px !important; padding: 5px 10px !important; }
+  #zt-side-review-toast { left: 12px !important; bottom: 66px !important; max-width: calc(100vw - 95px) !important; }
+}

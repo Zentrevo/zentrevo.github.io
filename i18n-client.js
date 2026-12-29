@@ -325,6 +325,180 @@
     try { localStorage.setItem(cacheKey, JSON.stringify(cache)); } catch (_) {}
   }
 
+  function mountUnifiedNavbar() {
+    const p = window.location.pathname.replace(/^\/(af|ar|bn|fr|de|pt|ro|ru|es|tr|ms)(?=\/|$)/, '') || '/';
+    if (p === '/' || p === '/index.html') return;
+
+    const existingHeader = document.querySelector('header.site-header');
+    const existingNav = document.querySelector('body > nav, .page-content > nav');
+    const target = existingHeader || existingNav;
+    if (!target || target.dataset.ztUnified === '1') return;
+
+    const prefix = currentLang === 'en' ? '/' : ('/' + currentLang + '/');
+    const header = document.createElement('header');
+    header.className = 'site-header';
+    header.dataset.ztUnified = '1';
+    header.innerHTML = `
+      <div class="nav-inner">
+        <a href="${prefix}index.html" class="brand-logo">
+          <img src="/logo-icon.png" alt="Zentrevo logo">
+          ZENTR<span>EVO</span>
+        </a>
+        <ul class="nav-menu" id="zt-nav-menu">
+          <li class="nav-item">
+            <button class="nav-link" type="button">India Packages <svg class="nav-caret" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+            <div class="mega-menu">
+              <div class="mega-col">
+                <h6>Popular Destinations</h6>
+                <ul>
+                  <li><a href="${prefix}destinations/ladakh.html">Ladakh Tour Packages</a></li>
+                  <li><a href="${prefix}destinations/kerala-backwaters.html">Kerala Tour Packages</a></li>
+                  <li><a href="${prefix}destinations/goa.html">Goa Tour Packages</a></li>
+                  <li><a href="${prefix}destinations/jaipur.html">Rajasthan Tour Packages</a></li>
+                  <li><a href="${prefix}destinations/andaman-islands.html">Andaman Tour Packages</a></li>
+                </ul>
+              </div>
+              <div class="mega-col">
+                <h6>Honeymoon</h6>
+                <ul>
+                  <li><a href="${prefix}destinations/kerala-backwaters.html">Kerala Honeymoon</a></li>
+                  <li><a href="${prefix}destinations/andaman-islands.html">Andaman Honeymoon</a></li>
+                  <li><a href="${prefix}destinations/udaipur.html">Udaipur Honeymoon</a></li>
+                  <li><a href="${prefix}destinations/munnar.html">Munnar Honeymoon</a></li>
+                </ul>
+              </div>
+              <div class="mega-col">
+                <h6>Family &amp; Heritage</h6>
+                <ul>
+                  <li><a href="${prefix}destinations/agra.html">Golden Triangle</a></li>
+                  <li><a href="${prefix}destinations/varanasi.html">Varanasi Heritage</a></li>
+                  <li><a href="${prefix}destinations/rishikesh.html">Rishikesh Retreat</a></li>
+                </ul>
+              </div>
+              <div class="mega-col">
+                <h6>Explore All</h6>
+                <ul>
+                  <li><a href="${prefix}destinations.html">All Destinations →</a></li>
+                  <li><a href="${prefix}tours.html">All Curated Tours →</a></li>
+                </ul>
+              </div>
+            </div>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link" type="button">International Packages <svg class="nav-caret" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+            <div class="mega-menu">
+              <div class="mega-col">
+                <h6>Long Breaks</h6>
+                <ul>
+                  <li><a href="${prefix}tours/swiss-alps-retreat.html">Switzerland Packages</a></li>
+                  <li><a href="${prefix}tours/japan-heritage-journey.html">Japan Tour Packages</a></li>
+                  <li><a href="${prefix}tours/australia-outback-reef.html">Australia Packages</a></li>
+                  <li><a href="${prefix}tours/iceland-northern-lights-tour.html">Iceland Northern Lights</a></li>
+                </ul>
+              </div>
+              <div class="mega-col">
+                <h6>Short Breaks</h6>
+                <ul>
+                  <li><a href="${prefix}tours/dubai-city-desert-escape.html">Dubai Packages</a></li>
+                  <li><a href="${prefix}tours/thailand-island-hopping.html">Thailand Packages</a></li>
+                  <li><a href="${prefix}tours/bali-cultural-retreat.html">Bali Packages</a></li>
+                  <li><a href="${prefix}tours/vietnam-discovery-journey.html">Vietnam Packages</a></li>
+                </ul>
+              </div>
+              <div class="mega-col">
+                <h6>Honeymoon</h6>
+                <ul>
+                  <li><a href="${prefix}tours/maldives-overwater-escape.html">Maldives Honeymoon</a></li>
+                  <li><a href="${prefix}tours/santorini-honeymoon.html">Santorini Honeymoon</a></li>
+                  <li><a href="${prefix}tours/paris-romantic-getaway.html">Paris Honeymoon</a></li>
+                  <li><a href="${prefix}tours/mauritius-beach-bliss.html">Mauritius Honeymoon</a></li>
+                </ul>
+              </div>
+              <div class="mega-col">
+                <h6>Adventure</h6>
+                <ul>
+                  <li><a href="${prefix}tours/east-africa-safari-trail.html">East Africa Safari</a></li>
+                  <li><a href="${prefix}tours/peru-machu-picchu-trek.html">Peru Machu Picchu</a></li>
+                  <li><a href="${prefix}tours/patagonia-trekking-expedition.html">Patagonia Trek</a></li>
+                </ul>
+              </div>
+            </div>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link" type="button">Visa <svg class="nav-caret" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+            <div class="mega-menu mega-3">
+              <div class="mega-col">
+                <h6>Popular Visas</h6>
+                <ul>
+                  <li><a href="${prefix}visa/schengen-europe-visa.html">Schengen Europe Visa</a></li>
+                  <li><a href="${prefix}visa/usa-visa.html">USA Visa</a></li>
+                  <li><a href="${prefix}visa/uk-visa.html">UK Visa</a></li>
+                  <li><a href="${prefix}visa/japan-visa.html">Japan Visa</a></li>
+                </ul>
+              </div>
+              <div class="mega-col">
+                <h6>Asia &amp; Middle East</h6>
+                <ul>
+                  <li><a href="${prefix}visa/uae-dubai-visa.html">UAE / Dubai Visa</a></li>
+                  <li><a href="${prefix}visa/singapore-visa.html">Singapore Visa</a></li>
+                  <li><a href="${prefix}visa/australia-visa.html">Australia Visa</a></li>
+                </ul>
+              </div>
+              <div class="mega-col">
+                <h6>Visa Types</h6>
+                <ul>
+                  <li><a href="${prefix}visa/tourist-visa.html">Tourist Visa</a></li>
+                  <li><a href="${prefix}visa/business-visa.html">Business Visa</a></li>
+                  <li><a href="${prefix}visa.html">All Visa Services →</a></li>
+                </ul>
+              </div>
+            </div>
+          </li>
+          <li class="nav-item"><a class="nav-link" href="${prefix}blog.html">Blog</a></li>
+          <li class="nav-item"><a class="nav-link" href="${prefix}about.html">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="${prefix}contact.html">Contact</a></li>
+        </ul>
+        <div class="nav-actions">
+          <button class="icon-btn" id="zt-nav-search" type="button" aria-label="Search site">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          </button>
+          <a href="${prefix}contact.html" class="btn-nav-cta">Plan Trip</a>
+          <button class="mobile-menu-btn" id="zt-mob-btn" type="button" aria-label="Open menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+          </button>
+        </div>
+      </div>
+    `;
+
+    target.parentNode.replaceChild(header, target);
+
+    const mobBtn = document.getElementById('zt-mob-btn');
+    const menu = document.getElementById('zt-nav-menu');
+    if (mobBtn && menu) {
+      mobBtn.addEventListener('click', () => menu.classList.toggle('mobile-open'));
+      menu.querySelectorAll('.nav-item > button.nav-link').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          if (window.innerWidth <= 900) {
+            e.preventDefault();
+            const item = btn.closest('.nav-item');
+            const wasOpen = item.classList.contains('open');
+            menu.querySelectorAll('.nav-item.open').forEach(x => x.classList.remove('open'));
+            if (!wasOpen) item.classList.add('open');
+          }
+        });
+      });
+    }
+    const navSearch = document.getElementById('zt-nav-search');
+    if (navSearch) {
+      navSearch.addEventListener('click', () => {
+        const fab = document.getElementById('zt-bot-fab');
+        const overlayToggle = document.querySelector('.search-toggle');
+        if (overlayToggle) overlayToggle.click();
+        else if (fab) fab.click();
+      });
+    }
+  }
+
   function mountAnimatedFooter() {
     const oldFooter = document.querySelector('footer, .site-footer');
     if (!oldFooter || oldFooter.classList.contains('zt-anim-footer')) return;
@@ -432,6 +606,7 @@
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () {
+      mountUnifiedNavbar();
       mountAnimatedFooter();
       mountSwitcher();
       translatePage();
@@ -441,6 +616,7 @@
       document.body.appendChild(cs);
     });
   } else {
+    mountUnifiedNavbar();
     mountAnimatedFooter();
     mountSwitcher();
     translatePage();

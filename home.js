@@ -260,12 +260,23 @@
     });
   }
 
-  // 9. Mobile Menu Toggle
+  // 9. Mobile Menu Toggle & Mega-Menu Tap Accordion
   const mobBtn = document.getElementById('mobile-menu-btn');
   const navMenu = document.getElementById('nav-menu');
   if (mobBtn && navMenu) {
     mobBtn.addEventListener('click', () => {
       navMenu.classList.toggle('mobile-open');
+    });
+    navMenu.querySelectorAll('.nav-item > button.nav-link').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        if (window.innerWidth <= 900) {
+          e.preventDefault();
+          const item = btn.closest('.nav-item');
+          const wasOpen = item.classList.contains('open');
+          navMenu.querySelectorAll('.nav-item.open').forEach(x => x.classList.remove('open'));
+          if (!wasOpen) item.classList.add('open');
+        }
+      });
     });
   }
 })();
