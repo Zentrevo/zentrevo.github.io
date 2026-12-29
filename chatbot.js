@@ -142,39 +142,6 @@
       70% { box-shadow: 0 0 0 8px rgba(255,255,255,0); }
       100% { box-shadow: 0 0 0 0 rgba(255,255,255,0); }
     }
-    @keyframes ztWaPulse {
-      0%, 100% { box-shadow: 0 8px 22px rgba(37,211,102,0.36); transform: translateY(0); }
-      50% { box-shadow: 0 12px 28px rgba(37,211,102,0.52); transform: translateY(-2px); }
-    }
-    #zt-wa-left {
-      position: fixed;
-      left: 18px;
-      bottom: 18px;
-      z-index: 518;
-      background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
-      color: #ffffff;
-      border: 2px solid rgba(255,255,255,0.92);
-      border-radius: 999px;
-      padding: 9px 15px 9px 11px;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-family: Inter, system-ui, sans-serif;
-      font-size: 13.5px;
-      font-weight: 700;
-      text-decoration: none;
-      animation: ztWaPulse 3.2s ease-in-out infinite;
-      transition: transform 0.2s ease;
-    }
-    #zt-wa-left:hover { transform: scale(1.04); color: #ffffff; }
-    @media (max-width: 640px) {
-      #zt-wa-left {
-        left: 12px;
-        bottom: 16px;
-        padding: 9px 13px 9px 10px;
-        font-size: 12.5px;
-      }
-    }
     #zt-bot-fab {
       position: fixed;
       right: 22px;
@@ -466,14 +433,9 @@
         <path d="M19 33q2 4 9 4.5" fill="none" stroke="#111317" stroke-width="1.3" stroke-linecap="round"/>
       </g>
     </svg>`;
-  const waSvg = `<svg width="20" height="20" viewBox="0 0 32 32" fill="#ffffff" aria-hidden="true"><path d="M16 3C8.82 3 3 8.82 3 16c0 2.29.6 4.53 1.74 6.5L3 29l6.68-1.71A12.93 12.93 0 0 0 16 29c7.18 0 13-5.82 13-13S23.18 3 16 3zm7.58 18.42c-.32.9-1.88 1.72-2.6 1.83-.68.1-1.54.15-2.49-.16-.58-.19-1.32-.44-2.27-.85-4-1.73-6.6-5.78-6.8-6.05-.2-.27-1.62-2.16-1.62-4.12 0-1.96 1.02-2.92 1.39-3.32.36-.4.79-.5 1.06-.5.26 0 .53 0 .76.01.24.01.57-.09.89.68.33.79 1.12 2.74 1.22 2.94.1.2.17.43.03.7-.13.27-.2.43-.4.66-.2.23-.42.52-.6.7-.2.2-.4.41-.17.81.23.4 1.02 1.69 2.2 2.74 1.51 1.35 2.78 1.77 3.18 1.97.4.2.63.17.86-.1.23-.27.99-1.16 1.25-1.56.27-.4.53-.33.9-.2.36.13 2.31 1.09 2.71 1.29.4.2.66.3.76.47.1.16.1.96-.22 1.86z"/></svg>`;
   const root = document.createElement('div');
   root.id = 'zt-bot-root';
   root.innerHTML = `
-    <a id="zt-wa-left" href="https://wa.me/918619928710" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp">
-      ${waSvg}
-      <span>WhatsApp</span>
-    </a>
     <div id="zt-bot-toast">
       <button type="button" id="zt-bot-toast-close" title="Mute voice &amp; dismiss" aria-label="Mute voice and dismiss">✕</button>
       <div style="display:flex;align-items:flex-start;gap:10px">
