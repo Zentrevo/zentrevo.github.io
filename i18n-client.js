@@ -1,4 +1,4 @@
-/* ── ZENTREVO CLIENT-SIDE I18N: AUTO-DETECT, STICKY LINKS & TRANSLATOR ── */
+/* ── ZENTREVO CLIENT-SIDE I18N: FAST BULK TRANSLATOR, AUTO-DETECT & STICKY LINKS ── */
 (function () {
   const LANGS = {
     en: 'English',
@@ -47,7 +47,6 @@
     try { localStorage.setItem('zt_lang', urlLang); } catch (_) {}
   }
 
-  // Helper: convert any internal URL to stay within /<currentLang>/
   function localizeUrl(rawHref) {
     if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('mailto:') || rawHref.startsWith('tel:') || rawHref.startsWith('javascript:')) {
       return rawHref;
@@ -77,7 +76,7 @@
     document.documentElement.lang = currentLang;
     if (currentLang === 'ar') document.documentElement.dir = 'rtl';
 
-    // Capture-phase click interception: guarantees EVERY internal link (including search & dynamic cards) stays in currentLang
+    // Capture-phase click interception keeps EVERY link inside /<currentLang>/
     document.addEventListener('click', function (e) {
       const a = e.target.closest('a[href]');
       if (!a) return;
@@ -111,7 +110,6 @@
     });
   }
 
-  // Language Switcher Pill
   function mountSwitcher() {
     if (document.getElementById('zt-lang-switcher')) return;
     const sw = document.createElement('div');
@@ -141,7 +139,7 @@
     document.body.appendChild(sw);
   }
 
-  // Translate visible text nodes & input placeholders
+  // Fast bulk translator: packs up to 1,600 chars per HTTP request with separator
   async function translatePage() {
     if (currentLang === 'en') return;
 
@@ -166,12 +164,18 @@
 
     const nodes = [];
     while (walker.nextNode()) nodes.push(walker.currentNode);
-
     const placeholders = Array.from(document.querySelectorAll('input[placeholder], textarea[placeholder]'));
+
+    // Prioritize above-the-fold nodes first for instant perceived load
+    const vh = window.innerHeight || 800;
+    nodes.sort(function (a, b) {
+      const ay = a.parentElement ? a.parentElement.getBoundingClientRect().top : 9999;
+      const by = b.parentElement ? b.parentElement.getBoundingClientRect().top : 9999;
+      return (ay < vh ? 0 : 1) - (by < vh ? 0 : 1);
+    });
 
     const toFetch = [];
     const seen = new Set();
-
     function queueText(t) {
       if (t && !cache[t] && !seen.has(t)) {
         seen.add(t);
@@ -179,46 +183,7 @@
       }
     }
 
-    nodes.forEach(function (n) {
-      const t = n.nodeValue.trim();
-      if (cache[t]) n.nodeValue = n.nodeValue.replace(t, cache[t]);
-      else queueText(t);
-    });
-
-    placeholders.forEach(function (el) {
-      const ph = (el.getAttribute('placeholder') || '').trim();
-      if (cache[ph]) el.setAttribute('placeholder', cache[ph]);
-      else queueText(ph);
-    });
-
-    if (document.title) {
-      if (cache[document.title]) document.title = cache[document.title];
-      else queueText(document.title);
-    }
-
-    if (!toFetch.length) return;
-
-    async function fetchOne(text) {
-      try {
-        const url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=' +
-          encodeURIComponent(currentLang) + '&dt=t&q=' + encodeURIComponent(text);
-        const res = await fetch(url);
-        if (!res.ok) return null;
-        const data = await res.json();
-        if (Array.isArray(data) && Array.isArray(data[0])) {
-          return data[0].map(function (seg) { return seg[0]; }).join('');
-        }
-      } catch (_) {}
-      return null;
-    }
-
-    const BATCH = 12;
-    for (let i = 0; i < toFetch.length; i += BATCH) {
-      const slice = toFetch.slice(i, i + BATCH);
-      const results = await Promise.all(slice.map(fetchOne));
-      slice.forEach(function (orig, idx) {
-        if (results[idx]) cache[orig] = results[idx];
-      });
+    function applyCache() {
       nodes.forEach(function (n) {
         const t = n.nodeValue.trim();
         if (cache[t]) n.nodeValue = n.nodeValue.replace(t, cache[t]);
@@ -227,7 +192,75 @@
         const ph = (el.getAttribute('placeholder') || '').trim();
         if (cache[ph]) el.setAttribute('placeholder', cache[ph]);
       });
-      if (cache[document.title]) document.title = cache[document.title];
+      if (document.title && cache[document.title]) document.title = cache[document.title];
+    }
+
+    nodes.forEach(function (n) {
+      const t = n.nodeValue.trim();
+      if (!cache[t]) queueText(t);
+    });
+    placeholders.forEach(function (el) {
+      const ph = (el.getAttribute('placeholder') || '').trim();
+      if (!cache[ph]) queueText(ph);
+    });
+    if (document.title && !cache[document.title]) queueText(document.title);
+
+    applyCache();
+    if (!toFetch.length) return;
+
+    // Pack strings into bulk chunks (~1,400 chars max per request)
+    const SEP = '\n@@ZT@@\n';
+    const chunks = [];
+    let current = [];
+    let currentLen = 0;
+    for (let i = 0; i < toFetch.length; i++) {
+      const s = toFetch[i];
+      if (current.length > 0 && (currentLen + s.length + SEP.length > 1400 || current.length >= 25)) {
+        chunks.push(current);
+        current = [s];
+        currentLen = s.length;
+      } else {
+        current.push(s);
+        currentLen += s.length + SEP.length;
+      }
+    }
+    if (current.length) chunks.push(current);
+
+    async function fetchChunk(arr) {
+      try {
+        const joined = arr.join(SEP);
+        const url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=' +
+          encodeURIComponent(currentLang) + '&dt=t&q=' + encodeURIComponent(joined);
+        const res = await fetch(url);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!Array.isArray(data) || !Array.isArray(data[0])) return;
+        const fullTranslated = data[0].map(function (seg) { return seg[0]; }).join('');
+        const partsOut = fullTranslated.split(/\s*@@ZT@@\s*/);
+        if (partsOut.length === arr.length) {
+          arr.forEach(function (orig, idx) {
+            if (partsOut[idx]) cache[orig] = partsOut[idx].trim();
+          });
+        } else {
+          // Fallback to single-item fetch if delimiter shifted
+          await Promise.all(arr.map(async function (orig) {
+            try {
+              const r = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=' +
+                encodeURIComponent(currentLang) + '&dt=t&q=' + encodeURIComponent(orig));
+              const d = await r.json();
+              if (Array.isArray(d) && Array.isArray(d[0])) {
+                cache[orig] = d[0].map(function (s) { return s[0]; }).join('');
+              }
+            } catch (_) {}
+          }));
+        }
+      } catch (_) {}
+    }
+
+    // Run up to 4 bulk chunks in parallel for near-instant load
+    for (let i = 0; i < chunks.length; i += 4) {
+      await Promise.all(chunks.slice(i, i + 4).map(fetchChunk));
+      applyCache();
     }
 
     try { localStorage.setItem(cacheKey, JSON.stringify(cache)); } catch (_) {}
