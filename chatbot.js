@@ -2,13 +2,60 @@
 (function () {
   if (document.getElementById('zt-bot-root')) return;
 
-  const LANG_MAP = {
-    en: 'en-US', es: 'es-ES', fr: 'fr-FR', de: 'de-DE', pt: 'pt-PT',
-    ru: 'ru-RU', ar: 'ar-SA', bn: 'bn-IN', tr: 'tr-TR', af: 'af-ZA', ro: 'ro-RO', ms: 'ms-MY'
+  const PERSONAS = {
+    en: { name: 'Karthi', bcp: 'en-US', hints: /aria|jenny|sonia|neerja|libby|samantha|victoria|karen|tessa|zira|heera|veena|lekha|female/i,
+      greet: (t) => `Hi! I'm Karthi from Zentrevo. Exploring ${t}? Tell me your budget, travel month, or dream destination!`,
+      ask: 'Ask Karthi', ph: 'Ask Karthi or tap mic...',
+      review: "You've explored the whole page! Please leave a quick review of our website to unlock our Travel Games!" },
+    es: { name: 'Sofía', bcp: 'es-ES', hints: /elvira|helena|laura|monica|paulina|sabina|paloma|lucia|sofia|español|female/i,
+      greet: (t) => `¡Hola! Soy Sofía de Zentrevo. ¿Explorando ${t}? ¡Cuéntame tu presupuesto, mes de viaje o destino soñado!`,
+      ask: 'Pregunta a Sofía', ph: 'Pregunta a Sofía o usa el micrófono...',
+      review: '¡Has explorado toda la página! ¡Deja una breve reseña para desbloquear nuestros Juegos de Viaje!' },
+    fr: { name: 'Camille', bcp: 'fr-FR', hints: /denise|amelie|hortense|julie|celine|virginie|français|female/i,
+      greet: (t) => `Bonjour ! Je suis Camille de Zentrevo. Vous explorez ${t} ? Dites-moi votre budget ou votre destination de rêve !`,
+      ask: 'Demander à Camille', ph: 'Demandez à Camille ou parlez...',
+      review: 'Vous avez parcouru toute la page ! Laissez un avis rapide pour débloquer nos Jeux de Voyage !' },
+    de: { name: 'Hannah', bcp: 'de-DE', hints: /katja|hedda|vicki|anna|petra|marlene|deutsch|female/i,
+      greet: (t) => `Hallo! Ich bin Hannah von Zentrevo. Entdecken Sie ${t}? Nennen Sie mir Ihr Budget oder Ihr Traumziel!`,
+      ask: 'Frag Hannah', ph: 'Frag Hannah oder nutze das Mikrofon...',
+      review: 'Du hast die ganze Seite entdeckt! Hinterlasse eine kurze Bewertung, um unsere Reisespiele freizuschalten!' },
+    pt: { name: 'Beatriz', bcp: 'pt-PT', hints: /francisca|raquel|maria|heloisa|leticia|português|female/i,
+      greet: (t) => `Olá! Sou a Beatriz da Zentrevo. Explorando ${t}? Conte-me seu orçamento, mês de viagem ou destino dos sonhos!`,
+      ask: 'Perguntar à Beatriz', ph: 'Pergunte à Beatriz ou use o microfone...',
+      review: 'Você explorou toda a página! Deixe uma avaliação rápida para desbloquear nossos Jogos de Viagem!' },
+    ru: { name: 'Alina', bcp: 'ru-RU', hints: /svetlana|irina|dariya|milena|katya|русский|female/i,
+      greet: (t) => `Привет! Я Алина из Zentrevo. Изучаете ${t}? Расскажите о вашем бюджете или направлении мечты!`,
+      ask: 'Спросить Алину', ph: 'Спросите Алину или нажмите микрофон...',
+      review: 'Вы просмотрели всю страницу! Оставьте короткий отзыв, чтобы открыть наши игры для путешественников!' },
+    ar: { name: 'Layla', bcp: 'ar-SA', hints: /salma|zariyah|fatima|mariam|laila|naayf|female/i,
+      greet: (t) => `مرحباً! أنا ليلى من زينتريفو. هل تستكشف ${t}؟ أخبرني بميزانيتك أو وجهتك المفضلة!`,
+      ask: 'اسأل ليلى', ph: 'اسأل ليلى أو استخدم الميكروفون...',
+      review: 'لقد تصفحت الصفحة بالكامل! اترك تقييماً سريعاً لفتح ألعاب السفر الخاصة بنا!' },
+    bn: { name: 'Ananya', bcp: 'bn-IN', hints: /tanishaa|bashkar|bengali|bangla|female/i,
+      greet: (t) => `হ্যালো! আমি জেনট্রেভোর অনন্যা। ${t} দেখছেন? আপনার বাজেট বা পছন্দের গন্তব্য বলুন!`,
+      ask: 'অনন্যাকে জিজ্ঞাসা করুন', ph: 'অনন্যাকে জিজ্ঞাসা করুন বা মাইক ব্যবহার করুন...',
+      review: 'আপনি পুরো পেজটি দেখেছেন! আমাদের ট্রাভেল গেমস আনলক করতে একটি ছোট রিভিউ দিন!' },
+    tr: { name: 'Elif', bcp: 'tr-TR', hints: /emel|seda|yelda|türkçe|female/i,
+      greet: (t) => `Merhaba! Ben Zentrevo'dan Elif. ${t} sayfasını mı inceliyorsunuz? Bütçenizi veya hayalinizdeki rotayı söyleyin!`,
+      ask: "Elif'e Sor", ph: "Elif'e sor veya mikrofona dokun...",
+      review: 'Tüm sayfayı incelediniz! Seyahat oyunlarımızı açmak için kısa bir değerlendirme bırakın!' },
+    af: { name: 'Annelize', bcp: 'af-ZA', hints: /adri|afrikaans|female/i,
+      greet: (t) => `Hallo! Ek is Annelize van Zentrevo. Verken jy ${t}? Vertel my jou begroting of droombestemming!`,
+      ask: 'Vra Annelize', ph: 'Vra Annelize of gebruik die mikrofoon...',
+      review: 'Jy het die hele bladsy verken! Laat ’n vinnige resensie om ons Reisspeletjies te ontsluit!' },
+    ro: { name: 'Elena', bcp: 'ro-RO', hints: /alina|ioana|română|female/i,
+      greet: (t) => `Bună! Sunt Elena de la Zentrevo. Explorezi ${t}? Spune-mi bugetul sau destinația ta de vis!`,
+      ask: 'Întreabă pe Elena', ph: 'Întreabă pe Elena sau folosește microfonul...',
+      review: 'Ai explorat toată pagina! Lasă o scurtă recenzie pentru a debloca Jocurile noastre de Călătorie!' },
+    ms: { name: 'Aisyah', bcp: 'ms-MY', hints: /yasmin|melayu|female/i,
+      greet: (t) => `Hai! Saya Aisyah dari Zentrevo. Sedang melihat ${t}? Beritahu saya bajet atau destinasi impian anda!`,
+      ask: 'Tanya Aisyah', ph: 'Tanya Aisyah atau tekan mikrofon...',
+      review: 'Anda telah meneroka seluruh halaman! Tinggalkan ulasan ringkas untuk membuka Permainan Percutian kami!' }
   };
   const parts = window.location.pathname.split('/').filter(Boolean);
-  const currentLang = (parts.length > 0 && LANG_MAP[parts[0]]) ? parts[0] : 'en';
-  const bcpLang = LANG_MAP[currentLang] || 'en-US';
+  const currentLang = (parts.length > 0 && PERSONAS[parts[0]]) ? parts[0] : 'en';
+  const persona = PERSONAS[currentLang] || PERSONAS.en;
+  const bcpLang = persona.bcp;
   const prefix = currentLang === 'en' ? '/' : ('/' + currentLang + '/');
   const isThankYou = window.location.pathname.includes('thank-you.html');
 
@@ -34,13 +81,10 @@
     const matching = voices.filter(v => (v.lang || '').toLowerCase().startsWith(langPrefix));
     const pool = matching.length ? matching : voices;
 
-    // 1. Prefer Natural / Online / Google neural female voices first
-    const naturalFemale = /natural.*(aria|jenny|sonia|neerja|libby|clara|elvira|denise|katja|francisca|svetlana|salma|tanishaa|emel|leah|alina|yasmin)|google.*(female|uk english female|us english|español|français|deutsch|português|italiano)/i;
-    const femaleHints = /female|woman|aria|jenny|sonia|neerja|samantha|victoria|karen|tessa|zira|heera|veena|lekha|emma|susan|moira|fiona|amelie|paulina|monica|helga|alice|lucia|sofia/i;
-    const maleExclude = /\b(male|david|mark|george|daniel|ryan|guy|christopher|eric|jacob|andrew|brian|steffan|roger|pablo|henri|thomas|stefan)\b/i;
+    const maleExclude = /\b(male|david|mark|george|daniel|ryan|guy|christopher|eric|jacob|andrew|brian|steffan|roger|pablo|henri|thomas|stefan|ahmet|dmitry|hamed|willem|emil|osman)\b/i;
 
-    return pool.find(v => naturalFemale.test(v.name) && !maleExclude.test(v.name)) ||
-           pool.find(v => femaleHints.test(v.name) && !maleExclude.test(v.name)) ||
+    return pool.find(v => persona.hints.test(v.name) && !maleExclude.test(v.name)) ||
+           pool.find(v => /google|natural|online/i.test(v.name) && !maleExclude.test(v.name)) ||
            pool.find(v => !maleExclude.test(v.name)) ||
            pool[0];
   }
@@ -276,19 +320,19 @@
 
   const greetingText = isThankYou
     ? 'Welcome to our Thank You Arcade! Have fun playing our travel mini-games, or ask me where to travel next!'
-    : `Hi! I'm Karthi from Zentrevo. Exploring ${pageTopic}? Tell me your budget, travel month, or dream destination!`;
+    : persona.greet(pageTopic);
 
   const root = document.createElement('div');
   root.id = 'zt-bot-root';
   root.innerHTML = `
-    <div id="zt-bot-toast"><strong>Karthi:</strong> ${greetingText}</div>
-    <button id="zt-bot-fab" type="button" aria-label="Talk to Karthi">
+    <div id="zt-bot-toast"><strong>${persona.name}:</strong> ${greetingText}</div>
+    <button id="zt-bot-fab" type="button" aria-label="${persona.ask}">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
-      <span>Ask Karthi</span>
+      <span>${persona.ask}</span>
     </button>
-    <div id="zt-bot-panel" role="dialog" aria-label="Karthi — Zentrevo Voice Guide">
+    <div id="zt-bot-panel" role="dialog" aria-label="${persona.name} — Zentrevo Voice Guide">
       <div class="zt-bot-head">
-        <div class="zt-bot-title"><span class="zt-bot-dot"></span> Karthi · Zentrevo Guide</div>
+        <div class="zt-bot-title"><span class="zt-bot-dot"></span> ${persona.name} · Zentrevo Guide</div>
         <div class="zt-bot-actions">
           <button type="button" class="zt-bot-icon-btn" id="zt-bot-voice-toggle" title="Toggle female voice">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
@@ -312,7 +356,7 @@
         <button type="button" class="zt-bot-mic" id="zt-bot-mic" title="Speak your question">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
         </button>
-        <input type="text" class="zt-bot-input" id="zt-bot-input" placeholder="Ask Karthi or tap mic..." autocomplete="off">
+        <input type="text" class="zt-bot-input" id="zt-bot-input" placeholder="${persona.ph}" autocomplete="off">
         <button type="submit" class="zt-bot-send" aria-label="Send">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
         </button>
@@ -390,7 +434,7 @@
         panel.classList.add('open');
         toast.style.display = 'none';
 
-        const promptMsg = "You've explored the whole page! Please leave a quick review of our website to unlock our Travel Games!";
+        const promptMsg = persona.review;
         const revDiv = document.createElement('div');
         revDiv.className = 'zt-msg bot';
         revDiv.innerHTML = `
