@@ -1,4 +1,4 @@
-/* ── ZENTREVO VOICE & CHAT TRAVEL GUIDE BOT ── */
+/* ── ZENTREVO FEMALE VOICE TRAVEL GUIDE (KARTHI) + SCROLL REVIEW ── */
 (function () {
   if (document.getElementById('zt-bot-root')) return;
 
@@ -10,6 +10,10 @@
   const currentLang = (parts.length > 0 && LANG_MAP[parts[0]]) ? parts[0] : 'en';
   const bcpLang = LANG_MAP[currentLang] || 'en-US';
   const prefix = currentLang === 'en' ? '/' : ('/' + currentLang + '/');
+  const isThankYou = window.location.pathname.includes('thank-you.html');
+
+  const h1El = document.querySelector('h1');
+  const pageTopic = h1El ? h1El.textContent.trim().replace(/\s+/g, ' ') : 'Zentrevo Travel';
 
   let indexCache = null;
   let voiceEnabled = true;
@@ -22,7 +26,40 @@
       .catch(() => []);
   }
 
-  // Inject styles
+  function pickFemaleVoice() {
+    if (!('speechSynthesis' in window)) return null;
+    const voices = window.speechSynthesis.getVoices() || [];
+    if (!voices.length) return null;
+    const langPrefix = bcpLang.split('-')[0].toLowerCase();
+    const femaleHints = /female|woman|zira|heera|veena|lekha|samantha|victoria|karen|tessa|aria|jenny|emma|susan|moira|fiona|amelie|paulina|monica|helga|alice|lucia|sofia/i;
+    const matching = voices.filter(v => (v.lang || '').toLowerCase().startsWith(langPrefix));
+    return matching.find(v => femaleHints.test(v.name)) ||
+           voices.find(v => femaleHints.test(v.name)) ||
+           matching[0] ||
+           voices[0];
+  }
+
+  if ('speechSynthesis' in window && window.speechSynthesis.onvoiceschanged !== undefined) {
+    window.speechSynthesis.onvoiceschanged = pickFemaleVoice;
+  }
+
+  function speak(text, onBlocked) {
+    if (!voiceEnabled || !('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = bcpLang;
+      const v = pickFemaleVoice();
+      if (v) u.voice = v;
+      u.pitch = 1.12;
+      u.rate = 1.0;
+      u.onerror = () => { if (onBlocked) onBlocked(); };
+      window.speechSynthesis.speak(u);
+    } catch (_) {
+      if (onBlocked) onBlocked();
+    }
+  }
+
   const style = document.createElement('style');
   style.textContent = `
     @keyframes ztBotPop {
@@ -48,13 +85,30 @@
       cursor: pointer;
       animation: ztBotPop 3.5s ease-in-out infinite;
     }
+    #zt-bot-toast {
+      position: fixed;
+      right: 22px;
+      bottom: 142px;
+      z-index: 519;
+      max-width: 280px;
+      background: #111317;
+      color: #fff;
+      padding: 11px 14px;
+      border-radius: 14px;
+      font-family: Inter, system-ui, sans-serif;
+      font-size: 12.5px;
+      line-height: 1.45;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+      cursor: pointer;
+      display: none;
+    }
     #zt-bot-panel {
       position: fixed;
       right: 22px;
       bottom: 148px;
       width: 360px;
       max-width: calc(100vw - 28px);
-      height: 490px;
+      height: 500px;
       max-height: calc(100vh - 170px);
       background: #ffffff;
       border: 1px solid #e5e7eb;
@@ -101,7 +155,7 @@
       gap: 10px;
     }
     .zt-msg {
-      max-width: 86%;
+      max-width: 88%;
       padding: 10px 13px;
       border-radius: 14px;
       font-size: 13px;
@@ -133,6 +187,34 @@
       text-decoration: none;
     }
     .zt-bot-link:hover { background: #f37022; color: #fff; }
+    .zt-rev-box { margin-top: 8px; display: flex; flex-direction: column; gap: 8px; }
+    .zt-stars { display: flex; gap: 6px; }
+    .zt-star-btn {
+      font-size: 22px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #d1d5db;
+      padding: 0;
+    }
+    .zt-star-btn.active { color: #f59e0b; }
+    .zt-rev-input {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 12.5px;
+    }
+    .zt-rev-submit {
+      background: #f37022;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
     .zt-bot-chips {
       display: flex;
       gap: 6px;
@@ -186,22 +268,27 @@
   `;
   document.head.appendChild(style);
 
+  const greetingText = isThankYou
+    ? 'Welcome to our Thank You Arcade! Have fun playing our travel mini-games, or ask me where to travel next!'
+    : `Hi! I'm Karthi from Zentrevo. Exploring ${pageTopic}? Tell me your budget, travel month, or dream destination!`;
+
   const root = document.createElement('div');
   root.id = 'zt-bot-root';
   root.innerHTML = `
-    <button id="zt-bot-fab" type="button" aria-label="Open Zentrevo Travel Guide">
-      <span>🎙</span><span>Ask Zentrevo</span>
+    <div id="zt-bot-toast">💬 <strong>Karthi:</strong> ${greetingText}</div>
+    <button id="zt-bot-fab" type="button" aria-label="Talk to Karthi">
+      <span>🎙</span><span>Ask Karthi</span>
     </button>
-    <div id="zt-bot-panel" role="dialog" aria-label="Zentrevo Travel Guide">
+    <div id="zt-bot-panel" role="dialog" aria-label="Karthi — Zentrevo Voice Guide">
       <div class="zt-bot-head">
-        <div class="zt-bot-title"><span class="zt-bot-dot"></span> Zentrevo Travel Guide</div>
+        <div class="zt-bot-title"><span class="zt-bot-dot"></span> Karthi · Zentrevo Guide</div>
         <div class="zt-bot-actions">
-          <button type="button" class="zt-bot-icon-btn" id="zt-bot-voice-toggle" title="Toggle voice reply">🔊</button>
+          <button type="button" class="zt-bot-icon-btn" id="zt-bot-voice-toggle" title="Toggle female voice">🔊</button>
           <button type="button" class="zt-bot-icon-btn" id="zt-bot-close" aria-label="Close">✕</button>
         </div>
       </div>
       <div class="zt-bot-msgs" id="zt-bot-msgs">
-        <div class="zt-msg bot">Hi! I'm your Zentrevo Travel Guide. Tell me or speak what you're looking for — destinations, honeymoon tours, visas, or travel tips!</div>
+        <div class="zt-msg bot">${greetingText}</div>
       </div>
       <div class="zt-bot-chips">
         <button type="button" class="zt-bot-chip" data-q="honeymoon">Honeymoon</button>
@@ -212,13 +299,14 @@
       </div>
       <form class="zt-bot-input-row" id="zt-bot-form">
         <button type="button" class="zt-bot-mic" id="zt-bot-mic" title="Speak your question">🎙</button>
-        <input type="text" class="zt-bot-input" id="zt-bot-input" placeholder="Ask or tap mic..." autocomplete="off">
+        <input type="text" class="zt-bot-input" id="zt-bot-input" placeholder="Ask Karthi or tap mic..." autocomplete="off">
         <button type="submit" class="zt-bot-send" aria-label="Send">➤</button>
       </form>
     </div>
   `;
   document.body.appendChild(root);
 
+  const toast = document.getElementById('zt-bot-toast');
   const fab = document.getElementById('zt-bot-fab');
   const panel = document.getElementById('zt-bot-panel');
   const closeBtn = document.getElementById('zt-bot-close');
@@ -228,16 +316,31 @@
   const input = document.getElementById('zt-bot-input');
   const micBtn = document.getElementById('zt-bot-mic');
 
-  function speak(text) {
-    if (!voiceEnabled || !('speechSynthesis' in window)) return;
-    try {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = bcpLang;
-      u.rate = 1.02;
-      window.speechSynthesis.speak(u);
-    } catch (_) {}
+  // Proactive greeting: Karthi talks first on page open (and on first gesture if browser blocks autoplay)
+  const greetKey = 'zt_karthi_greeted_' + window.location.pathname;
+  if (!sessionStorage.getItem(greetKey)) {
+    sessionStorage.setItem(greetKey, '1');
+    toast.style.display = 'block';
+    setTimeout(() => { toast.style.display = 'none'; }, 9000);
+
+    let spokeGreet = false;
+    function triggerGreetVoice() {
+      if (spokeGreet) return;
+      spokeGreet = true;
+      speak(greetingText);
+    }
+    setTimeout(triggerGreetVoice, 700);
+    ['pointerdown', 'keydown'].forEach(ev => {
+      window.addEventListener(ev, triggerGreetVoice, { once: true, passive: true });
+    });
   }
+
+  toast.addEventListener('click', () => {
+    toast.style.display = 'none';
+    panel.classList.add('open');
+    loadIndex();
+    speak(greetingText);
+  });
 
   function addMessage(text, who, links) {
     const div = document.createElement('div');
@@ -260,6 +363,56 @@
     msgs.scrollTop = msgs.scrollHeight;
   }
 
+  // Scroll-to-bottom review prompt -> redirects to thank-you.html
+  if (!isThankYou) {
+    let reviewPrompted = sessionStorage.getItem('zt_review_prompted') === '1';
+    window.addEventListener('scroll', function () {
+      if (reviewPrompted) return;
+      const docH = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+      if (window.scrollY + window.innerHeight >= docH - 160 && docH > window.innerHeight + 200) {
+        reviewPrompted = true;
+        sessionStorage.setItem('zt_review_prompted', '1');
+        panel.classList.add('open');
+        toast.style.display = 'none';
+
+        const promptMsg = "You've explored the whole page! Please leave a quick review of our website to unlock our Travel Games!";
+        const revDiv = document.createElement('div');
+        revDiv.className = 'zt-msg bot';
+        revDiv.innerHTML = `
+          <div>${promptMsg}</div>
+          <div class="zt-rev-box">
+            <div class="zt-stars" id="zt-rev-stars">
+              <button type="button" class="zt-star-btn active" data-s="1">★</button>
+              <button type="button" class="zt-star-btn active" data-s="2">★</button>
+              <button type="button" class="zt-star-btn active" data-s="3">★</button>
+              <button type="button" class="zt-star-btn active" data-s="4">★</button>
+              <button type="button" class="zt-star-btn active" data-s="5">★</button>
+            </div>
+            <input type="text" class="zt-rev-input" id="zt-rev-comment" placeholder="Quick feedback (optional)...">
+            <button type="button" class="zt-rev-submit" id="zt-rev-submit">Submit Review &amp; Play Games →</button>
+          </div>
+        `;
+        msgs.appendChild(revDiv);
+        msgs.scrollTop = msgs.scrollHeight;
+        speak(promptMsg);
+
+        let selectedStars = 5;
+        revDiv.querySelectorAll('.zt-star-btn').forEach(sb => {
+          sb.addEventListener('click', () => {
+            selectedStars = Number(sb.dataset.s);
+            revDiv.querySelectorAll('.zt-star-btn').forEach(b => {
+              b.classList.toggle('active', Number(b.dataset.s) <= selectedStars);
+            });
+          });
+        });
+
+        revDiv.querySelector('#zt-rev-submit').addEventListener('click', () => {
+          window.location.href = prefix + 'thank-you.html?stars=' + selectedStars;
+        });
+      }
+    }, { passive: true });
+  }
+
   async function handleQuery(q) {
     const query = q.trim();
     if (!query) return;
@@ -280,13 +433,13 @@
     const links = scored.map(s => ({ title: s.title, url: s.url }));
 
     if (links.length) {
-      replyText = `Here are the best matches for "${query}":`;
+      replyText = `Here are the best options I found for ${query}. Would you like me to connect you with a specialist on WhatsApp?`;
     } else if (ql.includes('contact') || ql.includes('book') || ql.includes('price') || ql.includes('whatsapp')) {
       replyText = 'You can message our travel specialists directly on WhatsApp or visit our Contact page for a custom quote.';
       links.push({ title: 'Chat on WhatsApp', url: 'https://wa.me/918619928710' });
       links.push({ title: 'Contact Us', url: 'contact.html' });
     } else {
-      replyText = `I couldn't find an exact page for "${query}", but you can browse our Tours, Destinations, Visa Services, or chat with us on WhatsApp!`;
+      replyText = `I couldn't find an exact page for ${query}, but you can explore our Tours, Destinations, Visa Services, or chat with us on WhatsApp!`;
       links.push({ title: 'Explore All Tours', url: 'tours.html' });
       links.push({ title: 'Explore Destinations', url: 'destinations.html' });
       links.push({ title: 'Visa Services', url: 'visa.html' });
@@ -297,6 +450,7 @@
   }
 
   fab.addEventListener('click', () => {
+    toast.style.display = 'none';
     panel.classList.toggle('open');
     if (panel.classList.contains('open')) {
       loadIndex();
@@ -321,7 +475,6 @@
     c.addEventListener('click', () => handleQuery(c.dataset.q));
   });
 
-  // Web Speech API Voice Recognition
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (SpeechRec) {
     const rec = new SpeechRec();
@@ -336,8 +489,7 @@
     });
     rec.onresult = e => {
       micBtn.classList.remove('listening');
-      const transcript = e.results[0][0].transcript;
-      handleQuery(transcript);
+      handleQuery(e.results[0][0].transcript);
     };
     rec.onerror = () => micBtn.classList.remove('listening');
     rec.onend = () => micBtn.classList.remove('listening');

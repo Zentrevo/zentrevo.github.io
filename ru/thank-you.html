@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-PF5TGZJ5');</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#f37022">
+  <title>Thank You for Your Review — Zentrevo Travel</title>
+  <meta name="description" content="Thank you for reviewing Zentrevo! Play our interactive travel mini-games and discover your next dream destination.">
+  <meta name="robots" content="noindex, follow">
+  <base href="https://zentrevo.github.io/">
+  <link rel="canonical" href="https://zentrevo.github.io/ru/thank-you.html">
+  <link rel="icon" type="image/png" href="logo-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="home.css">
+  <style>
+    .ty-hero {
+      position: relative;
+      padding: 68px 24px 54px;
+      text-align: center;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 0%, #fff1e8 0%, #ffffff 70%);
+      border-bottom: 1px solid #e5e7eb;
+    }
+    #ty-confetti {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .ty-hero-inner { position: relative; z-index: 2; max-width: 720px; margin: 0 auto; }
+    .ty-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff3ec;
+      border: 1px solid rgba(243,112,34,0.35);
+      color: #f37022;
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 13px;
+      margin-bottom: 18px;
+      animation: tyBounce 2.6s ease-in-out infinite;
+    }
+    @keyframes tyBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    .ty-hero h1 {
+      font-size: clamp(32px, 5vw, 52px);
+      font-weight: 900;
+      color: #111317;
+      margin-bottom: 12px;
+      line-height: 1.1;
+    }
+    .ty-hero h1 em { font-family: 'Playfair Display', serif; color: #f37022; font-style: italic; }
+    .ty-hero p { font-size: 16px; color: #4b5563; margin-bottom: 24px; }
+    .ty-games-wrap { max-width: 1180px; margin: 44px auto; padding: 0 24px; }
+    .ty-tabs { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 28px; }
+    .ty-tab {
+      padding: 10px 20px;
+      border-radius: 999px;
+      border: 1px solid #e5e7eb;
+      background: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      color: #1f2937;
+      cursor: pointer;
+    }
+    .ty-tab.active { background: #f37022; border-color: #f37022; color: #fff; }
+    .ty-panel {
+      display: none;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 12px 34px rgba(0,0,0,0.06);
+      text-align: center;
+    }
+    .ty-panel.active { display: block; }
+
+    /* Game 1: Memory Match */
+    .mem-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(64px, 120px));
+      gap: 12px;
+      justify-content: center;
+      margin: 22px auto;
+    }
+    .mem-card {
+      height: 105px;
+      border-radius: 14px;
+      border: 2px solid #e5e7eb;
+      background: linear-gradient(135deg, #111317, #1f2937);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: transform 0.25s, background 0.25s;
+    }
+    .mem-card.flipped, .mem-card.matched {
+      background: #fff7f2;
+      color: #111317;
+      border-color: #f37022;
+      transform: scale(1.03);
+    }
+    .mem-card.matched { background: #dcfce7; border-color: #16a34a; }
+
+    /* Game 2: Travel Trivia */
+    .quiz-box { max-width: 580px; margin: 18px auto; text-align: left; }
+    .quiz-q { font-size: 18px; font-weight: 700; color: #111317; margin-bottom: 14px; }
+    .quiz-opts { display: grid; gap: 10px; }
+    .quiz-opt {
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px solid #d1d5db;
+      background: #f8f9fb;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+    }
+    .quiz-opt.ok { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+    .quiz-opt.no { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+
+    /* Game 3: Spin Destination Wheel */
+    .wheel-wrap { position: relative; width: 260px; height: 260px; margin: 20px auto; }
+    .wheel-circle {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 8px solid #111317;
+      background: conic-gradient(#f37022 0 60deg, #2563eb 60deg 120deg, #16a34a 120deg 180deg, #eab308 180deg 240deg, #ec4899 240deg 300deg, #0ea5e9 300deg 360deg);
+      transition: transform 3.2s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.16);
+    }
+    .wheel-pointer {
+      position: absolute;
+      top: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 24px;
+      color: #111317;
+      z-index: 5;
+    }
+  </style>
+</head>
+<body>
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PF5TGZJ5" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+
+  <header class="site-header">
+    <div class="nav-inner">
+      <a href="index.html" class="brand-logo"><img src="logo-icon.png" alt="Zentrevo logo">ZENTR<span>EVO</span></a>
+      <ul class="nav-menu" id="nav-menu">
+        <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="tours.html">Tours</a></li>
+        <li class="nav-item"><a class="nav-link" href="destinations.html">Destinations</a></li>
+        <li class="nav-item"><a class="nav-link" href="visa.html">Visa</a></li>
+        <li class="nav-item"><a class="nav-link" href="blog.html">Blog</a></li>
+        <li class="nav-item"><a class="nav-link" href="contact.html">Contact</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a href="index.html" class="btn-nav-cta">Back Home</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="ty-hero">
+    <canvas id="ty-confetti"></canvas>
+    <div class="ty-hero-inner">
+      <div class="ty-badge" id="ty-rating-badge">★ Review Received</div>
+      <h1>Thank You For Your <em>Feedback!</em></h1>
+      <p>Your review helps us craft even better journeys. While you're here, enjoy our travel mini-games below!</p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+        <a href="tours.html" class="btn-orange">Explore Curated Tours →</a>
+        <a href="destinations.html" class="search-chip" style="padding:12px 20px;font-weight:700">Browse Destinations</a>
+      </div>
+    </div>
+  </section>
+
+  <main class="ty-games-wrap">
+    <div class="ty-tabs">
+      <button type="button" class="ty-tab active" data-game="memory">🃏 Destination Memory Match</button>
+      <button type="button" class="ty-tab" data-game="trivia">🧭 Travel Trivia Quiz</button>
+      <button type="button" class="ty-tab" data-game="wheel">🎡 Spin Dream Destination</button>
+    </div>
+
+    <!-- Game 1: Memory Match -->
+    <div class="ty-panel active" id="game-memory">
+      <h2 style="font-size:24px;font-weight:800;margin-bottom:6px">Destination Memory Match</h2>
+      <p style="color:#4b5563;font-size:14px">Flip cards and match all 6 dream destinations! Moves: <strong id="mem-moves">0</strong></p>
+      <div class="mem-grid" id="mem-grid"></div>
+      <button type="button" class="btn-orange" id="mem-reset">Restart Game</button>
+    </div>
+
+    <!-- Game 2: Travel Trivia -->
+    <div class="ty-panel" id="game-trivia">
+      <h2 style="font-size:24px;font-weight:800;margin-bottom:6px">World Travel Trivia</h2>
+      <p style="color:#4b5563;font-size:14px">Score: <strong id="quiz-score">0</strong> / 5</p>
+      <div class="quiz-box" id="quiz-box"></div>
+      <button type="button" class="btn-orange" id="quiz-reset" style="display:none">Play Again</button>
+    </div>
+
+    <!-- Game 3: Spin Destination -->
+    <div class="ty-panel" id="game-wheel">
+      <h2 style="font-size:24px;font-weight:800;margin-bottom:6px">Spin Your Next Destination</h2>
+      <p style="color:#4b5563;font-size:14px">Maldives · Paris · Japan · Ladakh · Bali · Switzerland</p>
+      <div class="wheel-wrap">
+        <div class="wheel-pointer">▼</div>
+        <div class="wheel-circle" id="wheel-circle"></div>
+      </div>
+      <div id="wheel-result" style="font-size:18px;font-weight:800;color:#f37022;margin-bottom:14px;min-height:28px"></div>
+      <button type="button" class="btn-orange" id="wheel-spin">Spin the Wheel!</button>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <span>© 2026 Zentrevo. All rights reserved.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Rating badge from URL query
+    const params = new URLSearchParams(window.location.search);
+    const stars = params.get('stars');
+    if (stars) {
+      document.getElementById('ty-rating-badge').textContent = '★'.repeat(Math.min(5, Math.max(1, Number(stars) || 5))) + ' Thank you for your ' + stars + '-star review!';
+    }
+
+    // Animated Confetti Canvas
+    (function () {
+      const c = document.getElementById('ty-confetti');
+      const ctx = c.getContext('2d');
+      function resize() { c.width = c.parentElement.offsetWidth; c.height = c.parentElement.offsetHeight; }
+      resize();
+      window.addEventListener('resize', resize);
+      const colors = ['#f37022', '#2563eb', '#16a34a', '#eab308', '#ec4899'];
+      const pieces = Array.from({ length: 65 }, () => ({
+        x: Math.random() * c.width,
+        y: Math.random() * c.height,
+        w: 6 + Math.random() * 6,
+        h: 4 + Math.random() * 4,
+        vy: 1 + Math.random() * 2,
+        vx: (Math.random() - 0.5) * 1.2,
+        col: colors[Math.floor(Math.random() * colors.length)]
+      }));
+      function tick() {
+        ctx.clearRect(0, 0, c.width, c.height);
+        pieces.forEach(p => {
+          p.y += p.vy; p.x += p.vx;
+          if (p.y > c.height) { p.y = -10; p.x = Math.random() * c.width; }
+          ctx.fillStyle = p.col;
+          ctx.fillRect(p.x, p.y, p.w, p.h);
+        });
+        requestAnimationFrame(tick);
+      }
+      tick();
+    })();
+
+    // Game Tabs
+    document.querySelectorAll('.ty-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.ty-tab').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.ty-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('game-' + btn.dataset.game).classList.add('active');
+      });
+    });
+
+    // Game 1: Memory Match
+    (function () {
+      const items = [
+        { e: '🏝️', n: 'Maldives' }, { e: '🗼', n: 'Paris' }, { e: '⛩️', n: 'Japan' },
+        { e: '🏔️', n: 'Ladakh' }, { e: '🌋', n: 'Bali' }, { e: '🚂', n: 'Swiss Alps' }
+      ];
+      let open = [], lock = false, moves = 0;
+      const grid = document.getElementById('mem-grid');
+      const movesEl = document.getElementById('mem-moves');
+      function setup() {
+        open = []; lock = false; moves = 0; movesEl.textContent = '0';
+        const deck = items.concat(items).sort(() => Math.random() - 0.5);
+        grid.innerHTML = '';
+        deck.forEach(card => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'mem-card';
+          btn.innerHTML = '<span>✈</span><small>Zentrevo</small>';
+          btn.dataset.name = card.n;
+          btn.dataset.emoji = card.e;
+          btn.addEventListener('click', () => {
+            if (lock || btn.classList.contains('flipped') || btn.classList.contains('matched')) return;
+            btn.classList.add('flipped');
+            btn.innerHTML = '<span style="font-size:24px">' + card.e + '</span><small>' + card.n + '</small>';
+            open.push(btn);
+            if (open.length === 2) {
+              moves++; movesEl.textContent = String(moves);
+              const [a, b] = open;
+              if (a.dataset.name === b.dataset.name) {
+                a.classList.add('matched'); b.classList.add('matched'); open = [];
+              } else {
+                lock = true;
+                setTimeout(() => {
+                  [a, b].forEach(x => { x.classList.remove('flipped'); x.innerHTML = '<span>✈</span><small>Zentrevo</small>'; });
+                  open = []; lock = false;
+                }, 700);
+              }
+            }
+          });
+          grid.appendChild(btn);
+        });
+      }
+      document.getElementById('mem-reset').addEventListener('click', setup);
+      setup();
+    })();
+
+    // Game 2: Travel Trivia
+    (function () {
+      const qs = [
+        { q: 'Which island nation is famous for overwater villas?', opts: ['Maldives', 'Iceland', 'Austria'], ans: 0 },
+        { q: 'Where is Fushimi Inari Shrine located?', opts: ['Tokyo', 'Kyoto', 'Seoul'], ans: 1 },
+        { q: 'Which Indian region is known for high-altitude passes & Pangong Lake?', opts: ['Goa', 'Ladakh', 'Kerala'], ans: 1 },
+        { q: 'The Glacier Express scenic train runs through which country?', opts: ['Switzerland', 'Thailand', 'Egypt'], ans: 0 },
+        { q: 'Cappadocia hot-air balloons fly over which country?', opts: ['Greece', 'Turkey', 'Morocco'], ans: 1 }
+      ];
+      let idx = 0, score = 0;
+      const box = document.getElementById('quiz-box');
+      const scoreEl = document.getElementById('quiz-score');
+      const resetBtn = document.getElementById('quiz-reset');
+      function render() {
+        if (idx >= qs.length) {
+          box.innerHTML = '<div style="text-align:center;font-size:20px;font-weight:800;color:#16a34a">🎉 You scored ' + score + ' out of ' + qs.length + '!</div>';
+          resetBtn.style.display = 'inline-block';
+          return;
+        }
+        resetBtn.style.display = 'none';
+        const cur = qs[idx];
+        box.innerHTML = '<div class="quiz-q">Q' + (idx + 1) + '. ' + cur.q + '</div><div class="quiz-opts"></div>';
+        const optsDiv = box.querySelector('.quiz-opts');
+        cur.opts.forEach((o, i) => {
+          const b = document.createElement('button');
+          b.type = 'button'; b.className = 'quiz-opt'; b.textContent = o;
+          b.addEventListener('click', () => {
+            if (i === cur.ans) { b.classList.add('ok'); score++; scoreEl.textContent = String(score); }
+            else { b.classList.add('no'); }
+            setTimeout(() => { idx++; render(); }, 600);
+          });
+          optsDiv.appendChild(b);
+        });
+      }
+      resetBtn.addEventListener('click', () => { idx = 0; score = 0; scoreEl.textContent = '0'; render(); });
+      render();
+    })();
+
+    // Game 3: Spin Destination
+    (function () {
+      const slices = [
+        { name: 'Maldives Overwater Escape', url: 'tours/maldives-overwater-escape.html' },
+        { name: 'Paris Romantic Getaway', url: 'tours/paris-romantic-getaway.html' },
+        { name: 'Japan Heritage Journey', url: 'tours/japan-heritage-journey.html' },
+        { name: 'Ladakh Adventure', url: 'destinations/ladakh.html' },
+        { name: 'Bali Cultural Retreat', url: 'tours/bali-cultural-retreat.html' },
+        { name: 'Swiss Alps Retreat', url: 'tours/swiss-alps-retreat.html' }
+      ];
+      let deg = 0;
+      const wheel = document.getElementById('wheel-circle');
+      const res = document.getElementById('wheel-result');
+      document.getElementById('wheel-spin').addEventListener('click', () => {
+        const extra = 1080 + Math.floor(Math.random() * 360);
+        deg += extra;
+        wheel.style.transform = 'rotate(' + deg + 'deg)';
+        res.textContent = 'Spinning...';
+        setTimeout(() => {
+          const pick = slices[Math.floor(Math.random() * slices.length)];
+          res.innerHTML = '🎉 Your next trip: <a href="' + pick.url + '" style="text-decoration:underline;color:#f37022">' + pick.name + ' →</a>';
+        }, 3250);
+      });
+    })();
+  </script>
+  <script src="/i18n-client.js" defer></script>
+</body>
+</html>
