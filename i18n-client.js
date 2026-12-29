@@ -112,16 +112,75 @@
 
   function mountSwitcher() {
     if (document.getElementById('zt-lang-switcher')) return;
+    if (!document.getElementById('zt-lang-anim-style')) {
+      const st = document.createElement('style');
+      st.id = 'zt-lang-anim-style';
+      st.textContent = `
+        @keyframes ztPillPulse {
+          0%, 100% { box-shadow: 0 6px 20px rgba(243,112,34,0.18), 0 2px 8px rgba(0,0,0,0.08); transform: translateY(0); }
+          50% { box-shadow: 0 10px 26px rgba(243,112,34,0.32), 0 4px 12px rgba(0,0,0,0.1); transform: translateY(-2px); }
+        }
+        @keyframes ztDotSpin {
+          0% { transform: scale(1) rotate(0deg); }
+          50% { transform: scale(1.22) rotate(180deg); }
+          100% { transform: scale(1) rotate(360deg); }
+        }
+        #zt-lang-switcher {
+          position: fixed;
+          left: 18px;
+          bottom: 22px;
+          z-index: 500;
+          background: rgba(255,255,255,0.97);
+          backdrop-filter: blur(10px);
+          border: 1.5px solid rgba(243,112,34,0.35);
+          border-radius: 999px;
+          padding: 7px 14px;
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          animation: ztPillPulse 3.6s ease-in-out infinite;
+          transition: transform 0.25s ease, border-color 0.25s ease;
+        }
+        #zt-lang-switcher:hover {
+          border-color: #f37022;
+          transform: translateY(-3px) scale(1.03);
+        }
+        #zt-lang-switcher .zt-anim-badge {
+          width: 14px;
+          height: 14px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          color: #f37022;
+          animation: ztDotSpin 5s linear infinite;
+          flex-shrink: 0;
+        }
+        #zt-lang-switcher select {
+          border: none;
+          background: transparent;
+          font-family: 'Playfair Display', Georgia, serif;
+          font-weight: 700;
+          font-size: 13.5px;
+          letter-spacing: 0.03em;
+          color: #111317;
+          cursor: pointer;
+          outline: none;
+          padding-right: 4px;
+        }
+      `;
+      document.head.appendChild(st);
+    }
+
     const sw = document.createElement('div');
     sw.id = 'zt-lang-switcher';
-    sw.style.cssText = 'position:fixed;left:18px;bottom:22px;z-index:500;background:#fff;border:1px solid #e5e7eb;border-radius:999px;padding:6px 12px;box-shadow:0 6px 20px rgba(0,0,0,0.12);display:flex;align-items:center;gap:6px;font-family:Inter,system-ui,sans-serif;font-size:12.5px;';
+    sw.innerHTML = '<span class="zt-anim-badge" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"/></svg></span>';
+
     const select = document.createElement('select');
     select.setAttribute('aria-label', 'Select language');
-    select.style.cssText = 'border:none;background:transparent;font-weight:600;color:#111317;cursor:pointer;outline:none;font-size:12.5px;';
     Object.keys(LANGS).forEach(function (code) {
       const opt = document.createElement('option');
       opt.value = code;
-      opt.textContent = '🌐 ' + LANGS[code];
+      opt.textContent = LANGS[code];
       if (code === currentLang) opt.selected = true;
       select.appendChild(opt);
     });
@@ -276,7 +335,7 @@
 
     let langOptions = '';
     Object.keys(LANGS).forEach(function (code) {
-      langOptions += `<option value="${code}"${code === currentLang ? ' selected' : ''}>🌐 ${LANGS[code]}</option>`;
+      langOptions += `<option value="${code}"${code === currentLang ? ' selected' : ''}>${LANGS[code]}</option>`;
     });
 
     footer.innerHTML = `
