@@ -120,19 +120,25 @@
     <section class="panel active" id="tab-keywords">
       <div class="toolbar">
         <div>
-          <h2 style="font-size:18px;font-weight:800">Long-Tail Blog Keywords &amp; Target URLs</h2>
-          <p style="font-size:13px;color:#6b7280">Add new keywords, assign target blog URLs, and link directly to live Zentrevo pages.</p>
+          <h2 style="font-size:18px;font-weight:800">2027 Country-Wise Long-Tail Keywords &amp; URLs</h2>
+          <p style="font-size:13px;color:#6b7280">300 targeted 2027 keywords (20 per country) mapped to blog URLs and live money pages.</p>
         </div>
-        <button type="button" class="btn btn-ghost" id="export-kw">Export Keywords CSV</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <input type="text" class="search-in" id="kw-search" placeholder="Filter keywords...">
+          <select class="search-in" id="kw-country" style="min-width:160px">
+            <option value="all">All Countries (300)</option>
+          </select>
+          <button type="button" class="btn btn-ghost" id="export-kw">Export CSV</button>
+        </div>
       </div>
       <form class="kw-form" id="kw-form">
-        <input type="text" id="kw-text" placeholder="Long-tail keyword (e.g. maldives overwater villa vs beach villa)" required>
-        <input type="text" id="kw-url" placeholder="Blog URL slug (e.g. blog/maldives-villa-guide.html)" required>
-        <input type="text" id="kw-target" placeholder="Internal link (e.g. tours/maldives-overwater-escape.html)">
+        <input type="text" id="kw-text" placeholder="Long-tail keyword for 2027..." required>
+        <input type="text" id="kw-url" placeholder="Blog URL (e.g. blog/my-guide-2027.html)" required>
+        <input type="text" id="kw-target" placeholder="Country / Target page (e.g. tours/japan-heritage-journey.html)">
         <button type="submit" class="btn">+ Add Keyword</button>
       </form>
       <table>
-        <thead><tr><th>Long-Tail Keyword</th><th>Blog URL</th><th>Money Page Link</th><th>Status</th></tr></thead>
+        <thead><tr><th>Country</th><th>2027 Long-Tail Keyword</th><th>Blog URL</th><th>Money Page Link</th><th>Status</th></tr></thead>
         <tbody id="kw-tbody"></tbody>
       </table>
     </section>
@@ -263,45 +269,69 @@
       });
     });
 
-    // Keywords
+    // 2027 Country-Wise Keywords (loaded from keywords-2027.json + custom added in localStorage)
+    let baseKeywords = [];
+    fetch('keywords-2027.json').then(r => r.json()).then(data => {
+      baseKeywords = Array.isArray(data) ? data : [];
+      const sel = document.getElementById('kw-country');
+      const uniqueCountries = [...new Set(baseKeywords.map(k => k.country))];
+      uniqueCountries.forEach(cn => {
+        const opt = document.createElement('option');
+        opt.value = cn;
+        opt.textContent = cn + ' (20)';
+        sel.appendChild(opt);
+      });
+      renderKeywords();
+    }).catch(() => renderKeywords());
+
     function getKeywords() {
-      try {
-        const saved = JSON.parse(localStorage.getItem('zt_admin_keywords') || 'null');
-        return Array.isArray(saved) && saved.length ? saved : DEFAULT_KEYWORDS;
-      } catch (_) { return DEFAULT_KEYWORDS; }
+      let custom = [];
+      try { custom = JSON.parse(localStorage.getItem('zt_admin_keywords_custom') || '[]'); } catch (_) {}
+      return custom.concat(baseKeywords);
     }
     function renderKeywords() {
-      const list = getKeywords();
-      document.getElementById('st-kw').textContent = String(list.length);
-      document.getElementById('kw-tbody').innerHTML = list.map(k => `
+      const all = getKeywords();
+      document.getElementById('st-kw').textContent = String(all.length);
+      const q = (document.getElementById('kw-search').value || '').toLowerCase();
+      const cn = document.getElementById('kw-country').value;
+      const filtered = all.filter(k => {
+        const mC = cn === 'all' || (k.country || '') === cn;
+        const mQ = !q || k.kw.toLowerCase().includes(q) || k.url.toLowerCase().includes(q);
+        return mC && mQ;
+      });
+      document.getElementById('kw-tbody').innerHTML = filtered.map(k => `
         <tr>
+          <td><span class="pill">${k.country || 'Custom'}</span></td>
           <td><strong>${k.kw}</strong></td>
           <td><a href="${BASE}${k.url}" target="_blank" rel="noopener">${BASE}${k.url}</a></td>
           <td>${k.target ? `<a href="${BASE}${k.target}" target="_blank" rel="noopener">${k.target}</a>` : '-'}</td>
-          <td><span class="pill">${k.status || 'Planned'}</span></td>
+          <td><span class="pill">${k.status || 'Planned 2027'}</span></td>
         </tr>
       `).join('');
     }
+    document.getElementById('kw-search').addEventListener('input', renderKeywords);
+    document.getElementById('kw-country').addEventListener('change', renderKeywords);
     document.getElementById('kw-form').addEventListener('submit', e => {
       e.preventDefault();
       const kw = document.getElementById('kw-text').value.trim();
       const url = document.getElementById('kw-url').value.trim().replace(/^\/+/, '');
       const target = document.getElementById('kw-target').value.trim().replace(/^\/+/, '');
-      const list = getKeywords().slice();
-      list.unshift({ kw, url, target, status: 'Planned' });
-      localStorage.setItem('zt_admin_keywords', JSON.stringify(list));
+      const cn = document.getElementById('kw-country').value;
+      let custom = [];
+      try { custom = JSON.parse(localStorage.getItem('zt_admin_keywords_custom') || '[]'); } catch (_) {}
+      custom.unshift({ country: cn === 'all' ? 'Custom' : cn, kw, url, target, status: 'Planned 2027' });
+      localStorage.setItem('zt_admin_keywords_custom', JSON.stringify(custom));
       e.target.reset();
       renderKeywords();
     });
     document.getElementById('export-kw').addEventListener('click', () => {
-      const rows = [['Keyword', 'Blog URL', 'Target Page', 'Status']].concat(getKeywords().map(k => [k.kw, BASE + k.url, k.target ? BASE + k.target : '', k.status]));
+      const rows = [['Country', 'Keyword', 'Blog URL', 'Target Page', 'Status']].concat(getKeywords().map(k => [k.country || 'Custom', k.kw, BASE + k.url, k.target ? BASE + k.target : '', k.status]));
       const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n');
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-      a.download = 'zentrevo-keywords.csv';
+      a.download = 'zentrevo-keywords-2027.csv';
       a.click();
     });
-    renderKeywords();
 
     // All Live Pages (from complete pages-manifest.json)
     let allPages = [];
