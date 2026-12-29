@@ -49,9 +49,22 @@ nav {
   border-radius: 6px !important;
 }
 .nav-logo span, .logo span { color: #f37022 !important; }
+.nav-links {
+  display: flex !important;
+  align-items: center !important;
+  gap: 2rem !important;
+}
+.nav-links li {
+  display: flex !important;
+  align-items: center !important;
+}
 .nav-links a {
   color: #374151 !important;
   font-weight: 600 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  line-height: 1 !important;
+  padding: 6px 2px !important;
 }
 .nav-links a:hover, .nav-links a.active { color: #f37022 !important; }
 .nav-dropdown-menu {
