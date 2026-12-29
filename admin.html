@@ -80,8 +80,8 @@
     <div class="lock-card">
       <img src="logo-icon.png" alt="Zentrevo" width="44" height="44" style="background:#fff;border-radius:50%;padding:4px;margin:0 auto 12px;display:block">
       <h1>Zentrevo Private Studio</h1>
-      <p>Owner-only workspace (PIN: <strong>2026</strong>)</p>
-      <input type="password" id="pin-input" placeholder="Enter PIN" autocomplete="off">
+      <p>Owner-only workspace — enter your private passcode.</p>
+      <input type="password" id="pin-input" placeholder="Enter private passcode" autocomplete="off">
       <button type="button" class="btn" id="pin-btn" style="width:100%;justify-content:center">Unlock Panel</button>
       <div id="pin-err" style="color:#f87171;font-size:12.5px;margin-top:10px;display:none">Incorrect PIN</div>
     </div>
@@ -219,8 +219,14 @@
     // PIN Lock (default 2026)
     const lockScreen = document.getElementById('lock-screen');
     if (sessionStorage.getItem('zt_admin_unlocked') === '1') lockScreen.style.display = 'none';
-    document.getElementById('pin-btn').addEventListener('click', () => {
-      if (document.getElementById('pin-input').value === '2026') {
+    const TARGET_HASH = 'bf03de0a60aefc6802d66a3828a0d5868e4d69d5ba200e07a664c517947efa38';
+    async function sha256Hex(str) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    document.getElementById('pin-btn').addEventListener('click', async () => {
+      const h = await sha256Hex(document.getElementById('pin-input').value);
+      if (h === TARGET_HASH) {
         sessionStorage.setItem('zt_admin_unlocked', '1');
         lockScreen.style.display = 'none';
       } else {
