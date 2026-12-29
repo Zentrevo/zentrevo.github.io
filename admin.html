@@ -143,6 +143,20 @@
         <h2 style="font-size:18px;font-weight:800">All Live Pages Directory</h2>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <input type="text" class="search-in" id="page-search" placeholder="Filter pages by title or URL...">
+          <select class="search-in" id="page-lang" style="min-width:120px">
+            <option value="">English (Root)</option>
+            <option value="es/">Español (/es/)</option>
+            <option value="fr/">Français (/fr/)</option>
+            <option value="de/">Deutsch (/de/)</option>
+            <option value="pt/">Português (/pt/)</option>
+            <option value="ru/">Русский (/ru/)</option>
+            <option value="ar/">العربية (/ar/)</option>
+            <option value="bn/">বাংলা (/bn/)</option>
+            <option value="tr/">Türkçe (/tr/)</option>
+            <option value="af/">Afrikaans (/af/)</option>
+            <option value="ro/">Română (/ro/)</option>
+            <option value="ms/">Bahasa Melayu (/ms/)</option>
+          </select>
           <select class="search-in" id="page-type" style="min-width:140px">
             <option value="all">All Types</option>
             <option value="page">Core Pages</option>
@@ -289,9 +303,9 @@
     });
     renderKeywords();
 
-    // All Live Pages
+    // All Live Pages (from complete pages-manifest.json)
     let allPages = [];
-    fetch('search-index.json').then(r => r.json()).then(data => {
+    fetch('pages-manifest.json').then(r => r.json()).then(data => {
       allPages = Array.isArray(data) ? data : [];
       document.getElementById('st-pages').textContent = String(allPages.length);
       renderPages();
@@ -300,6 +314,7 @@
     function renderPages() {
       const q = (document.getElementById('page-search').value || '').toLowerCase();
       const t = document.getElementById('page-type').value;
+      const lp = document.getElementById('page-lang').value;
       const filtered = allPages.filter(p => {
         const matchQ = !q || p.title.toLowerCase().includes(q) || p.url.toLowerCase().includes(q);
         const matchT = t === 'all' || (p.type || '').toLowerCase() === t || p.url.startsWith(t + '/');
@@ -309,12 +324,13 @@
         <tr>
           <td><strong>${p.title}</strong></td>
           <td><span class="pill">${p.type || 'page'}</span></td>
-          <td><a href="${BASE}${p.url}" target="_blank" rel="noopener">${BASE}${p.url}</a></td>
+          <td><a href="${BASE}${lp}${p.url}" target="_blank" rel="noopener">${BASE}${lp}${p.url}</a></td>
         </tr>
       `).join('');
     }
     document.getElementById('page-search').addEventListener('input', renderPages);
     document.getElementById('page-type').addEventListener('change', renderPages);
+    document.getElementById('page-lang').addEventListener('change', renderPages);
 
     // Enquiries, Bot Queries & Reviews
     function renderActivity() {
