@@ -435,10 +435,18 @@
       mountAnimatedFooter();
       mountSwitcher();
       translatePage();
+      const cs = document.createElement('script');
+      cs.src = '/chatbot.js';
+      cs.defer = true;
+      document.body.appendChild(cs);
     });
   } else {
     mountAnimatedFooter();
     mountSwitcher();
     translatePage();
+    const cs = document.createElement('script');
+    cs.src = '/chatbot.js';
+    cs.defer = true;
+    document.body.appendChild(cs);
   }
 })();
