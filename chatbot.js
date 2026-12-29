@@ -275,16 +275,21 @@
   const root = document.createElement('div');
   root.id = 'zt-bot-root';
   root.innerHTML = `
-    <div id="zt-bot-toast">💬 <strong>Karthi:</strong> ${greetingText}</div>
+    <div id="zt-bot-toast"><strong>Karthi:</strong> ${greetingText}</div>
     <button id="zt-bot-fab" type="button" aria-label="Talk to Karthi">
-      <span>🎙</span><span>Ask Karthi</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+      <span>Ask Karthi</span>
     </button>
     <div id="zt-bot-panel" role="dialog" aria-label="Karthi — Zentrevo Voice Guide">
       <div class="zt-bot-head">
         <div class="zt-bot-title"><span class="zt-bot-dot"></span> Karthi · Zentrevo Guide</div>
         <div class="zt-bot-actions">
-          <button type="button" class="zt-bot-icon-btn" id="zt-bot-voice-toggle" title="Toggle female voice">🔊</button>
-          <button type="button" class="zt-bot-icon-btn" id="zt-bot-close" aria-label="Close">✕</button>
+          <button type="button" class="zt-bot-icon-btn" id="zt-bot-voice-toggle" title="Toggle female voice">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+          </button>
+          <button type="button" class="zt-bot-icon-btn" id="zt-bot-close" aria-label="Close">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
         </div>
       </div>
       <div class="zt-bot-msgs" id="zt-bot-msgs">
@@ -298,9 +303,13 @@
         <button type="button" class="zt-bot-chip" data-q="ladakh">Ladakh</button>
       </div>
       <form class="zt-bot-input-row" id="zt-bot-form">
-        <button type="button" class="zt-bot-mic" id="zt-bot-mic" title="Speak your question">🎙</button>
+        <button type="button" class="zt-bot-mic" id="zt-bot-mic" title="Speak your question">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+        </button>
         <input type="text" class="zt-bot-input" id="zt-bot-input" placeholder="Ask Karthi or tap mic..." autocomplete="off">
-        <button type="submit" class="zt-bot-send" aria-label="Send">➤</button>
+        <button type="submit" class="zt-bot-send" aria-label="Send">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
       </form>
     </div>
   `;
@@ -388,7 +397,8 @@
               <button type="button" class="zt-star-btn active" data-s="4">★</button>
               <button type="button" class="zt-star-btn active" data-s="5">★</button>
             </div>
-            <input type="text" class="zt-rev-input" id="zt-rev-comment" placeholder="Quick feedback (optional)...">
+            <input type="text" class="zt-rev-input" id="zt-rev-name" placeholder="Your name (e.g. Aarav)">
+            <input type="text" class="zt-rev-input" id="zt-rev-comment" placeholder="Share your experience...">
             <button type="button" class="zt-rev-submit" id="zt-rev-submit">Submit Review &amp; Play Games →</button>
           </div>
         `;
@@ -407,6 +417,23 @@
         });
 
         revDiv.querySelector('#zt-rev-submit').addEventListener('click', () => {
+          const revName = (revDiv.querySelector('#zt-rev-name').value || '').trim() || 'Verified Traveller';
+          const revComment = (revDiv.querySelector('#zt-rev-comment').value || '').trim() || 'Smooth, thoughtful travel planning on Zentrevo!';
+          const todayStr = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+          try {
+            const list = JSON.parse(localStorage.getItem('zt_user_reviews') || '[]');
+            list.unshift({ name: revName, stars: selectedStars, comment: revComment, date: todayStr, page: pageTopic });
+            localStorage.setItem('zt_user_reviews', JSON.stringify(list.slice(0, 12)));
+          } catch (_) {}
+          try {
+            const fd = new FormData();
+            fd.append('type', 'Website Review');
+            fd.append('name', revName);
+            fd.append('stars', String(selectedStars));
+            fd.append('comment', revComment);
+            fd.append('page', pageTopic);
+            fetch('https://formspree.io/f/mjybbybr', { method: 'POST', body: fd, headers: { 'Accept': 'application/json' }, keepalive: true }).catch(() => {});
+          } catch (_) {}
           window.location.href = prefix + 'thank-you.html?stars=' + selectedStars;
         });
       }
@@ -460,7 +487,7 @@
   closeBtn.addEventListener('click', () => panel.classList.remove('open'));
   voiceBtn.addEventListener('click', () => {
     voiceEnabled = !voiceEnabled;
-    voiceBtn.textContent = voiceEnabled ? '🔊' : '🔇';
+    voiceBtn.style.opacity = voiceEnabled ? '1' : '0.45';
     if (!voiceEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
   });
 
@@ -496,4 +523,26 @@
   } else {
     micBtn.style.display = 'none';
   }
+})();
+
+// Show latest user-submitted review badge across all pages
+(function () {
+  try {
+    const list = JSON.parse(localStorage.getItem('zt_user_reviews') || '[]');
+    if (!list.length) return;
+    const latest = list[0];
+    const footer = document.querySelector('footer, .site-footer');
+    if (!footer || document.getElementById('zt-site-review-strip')) return;
+    const strip = document.createElement('div');
+    strip.id = 'zt-site-review-strip';
+    strip.style.cssText = 'max-width:1100px;margin:24px auto 0;padding:16px 22px;background:#fff7f2;border:1px solid rgba(243,112,34,0.28);border-radius:14px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;font-family:Inter,system-ui,sans-serif;';
+    strip.innerHTML = `
+      <div>
+        <div style="font-size:12px;font-weight:700;color:#f37022;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:3px">${'★'.repeat(latest.stars || 5)} Latest Traveller Review · ${latest.name}</div>
+        <div style="font-size:14px;color:#111317;font-weight:500">“${latest.comment}”</div>
+      </div>
+      <a href="${(window.location.pathname.match(/^\/(af|ar|bn|fr|de|pt|ro|ru|es|tr|ms)\//) ? '/' + RegExp.$1 + '/' : '/')}index.html#reviews" style="font-size:13px;font-weight:700;color:#f37022;text-decoration:none;white-space:nowrap">View All Reviews →</a>
+    `;
+    footer.parentNode.insertBefore(strip, footer);
+  } catch (_) {}
 })();

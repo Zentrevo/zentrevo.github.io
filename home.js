@@ -269,3 +269,29 @@
     });
   }
 })();
+
+// 10. Render User-Submitted Reviews on Homepage (.reviews-grid) & across site
+(function () {
+  try {
+    const userReviews = JSON.parse(localStorage.getItem('zt_user_reviews') || '[]');
+    if (!userReviews.length) return;
+    const grid = document.querySelector('.reviews-grid');
+    if (!grid) return;
+    userReviews.slice(0, 3).reverse().forEach(r => {
+      const card = document.createElement('div');
+      card.className = 'review-card';
+      card.innerHTML = `
+        <div class="rev-head">
+          <img class="rev-avatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&q=70&auto=format&fm=webp" alt="${r.name}" loading="lazy" decoding="async">
+          <div>
+            <div class="rev-name">${r.name}</div>
+            <div class="rev-stars">${'★'.repeat(r.stars || 5)} ${r.stars || 5}/5 · ${r.date || 'Recent'}</div>
+          </div>
+        </div>
+        <p class="rev-quote">“${r.comment}”</p>
+        <a href="tours.html" class="rev-foot">Reviewed: ${r.page || 'Zentrevo'} →</a>
+      `;
+      grid.insertBefore(card, grid.firstChild);
+    });
+  } catch (_) {}
+})();
