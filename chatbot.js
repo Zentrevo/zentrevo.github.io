@@ -31,12 +31,18 @@
     const voices = window.speechSynthesis.getVoices() || [];
     if (!voices.length) return null;
     const langPrefix = bcpLang.split('-')[0].toLowerCase();
-    const femaleHints = /female|woman|zira|heera|veena|lekha|samantha|victoria|karen|tessa|aria|jenny|emma|susan|moira|fiona|amelie|paulina|monica|helga|alice|lucia|sofia/i;
     const matching = voices.filter(v => (v.lang || '').toLowerCase().startsWith(langPrefix));
-    return matching.find(v => femaleHints.test(v.name)) ||
-           voices.find(v => femaleHints.test(v.name)) ||
-           matching[0] ||
-           voices[0];
+    const pool = matching.length ? matching : voices;
+
+    // 1. Prefer Natural / Online / Google neural female voices first
+    const naturalFemale = /natural.*(aria|jenny|sonia|neerja|libby|clara|elvira|denise|katja|francisca|svetlana|salma|tanishaa|emel|leah|alina|yasmin)|google.*(female|uk english female|us english|español|français|deutsch|português|italiano)/i;
+    const femaleHints = /female|woman|aria|jenny|sonia|neerja|samantha|victoria|karen|tessa|zira|heera|veena|lekha|emma|susan|moira|fiona|amelie|paulina|monica|helga|alice|lucia|sofia/i;
+    const maleExclude = /\b(male|david|mark|george|daniel|ryan|guy|christopher|eric|jacob|andrew|brian|steffan|roger|pablo|henri|thomas|stefan)\b/i;
+
+    return pool.find(v => naturalFemale.test(v.name) && !maleExclude.test(v.name)) ||
+           pool.find(v => femaleHints.test(v.name) && !maleExclude.test(v.name)) ||
+           pool.find(v => !maleExclude.test(v.name)) ||
+           pool[0];
   }
 
   if ('speechSynthesis' in window && window.speechSynthesis.onvoiceschanged !== undefined) {
@@ -51,8 +57,8 @@
       u.lang = bcpLang;
       const v = pickFemaleVoice();
       if (v) u.voice = v;
-      u.pitch = 1.12;
-      u.rate = 1.0;
+      u.pitch = 1.05;
+      u.rate = 1.08;
       u.onerror = () => { if (onBlocked) onBlocked(); };
       window.speechSynthesis.speak(u);
     } catch (_) {
