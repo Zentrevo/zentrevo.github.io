@@ -457,9 +457,6 @@
           <li class="nav-item"><a class="nav-link" href="${prefix}contact.html">Contact</a></li>
         </ul>
         <div class="nav-actions">
-          <button class="icon-btn" id="zt-nav-search" type="button" aria-label="Search site">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-          </button>
           <a href="${prefix}contact.html" class="btn-nav-cta">Plan Trip</a>
           <button class="mobile-menu-btn" id="zt-mob-btn" type="button" aria-label="Open menu">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
