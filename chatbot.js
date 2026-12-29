@@ -94,6 +94,11 @@
     window.speechSynthesis.onvoiceschanged = pickFemaleVoice;
   }
 
+  function setSpeaking(active) {
+    const r = document.getElementById('zt-bot-root');
+    if (r) r.classList.toggle('speaking', !!active);
+  }
+
   function speak(text, onBlocked) {
     if (!voiceEnabled || !('speechSynthesis' in window)) return;
     try {
@@ -104,9 +109,12 @@
       if (v) u.voice = v;
       u.pitch = 1.05;
       u.rate = 1.08;
-      u.onerror = () => { if (onBlocked) onBlocked(); };
+      u.onstart = () => setSpeaking(true);
+      u.onend = () => setSpeaking(false);
+      u.onerror = () => { setSpeaking(false); if (onBlocked) onBlocked(); };
       window.speechSynthesis.speak(u);
     } catch (_) {
+      setSpeaking(false);
       if (onBlocked) onBlocked();
     }
   }
@@ -116,6 +124,56 @@
     @keyframes ztBotPop {
       0%, 100% { transform: translateY(0); box-shadow: 0 8px 24px rgba(243,112,34,0.35); }
       50% { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(243,112,34,0.5); }
+    }
+    @keyframes ztCharBob {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-1.5px) rotate(1.2deg); }
+    }
+    @keyframes ztBlink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.1); }
+    }
+    @keyframes ztMouthTalk {
+      0%, 100% { transform: scaleY(0.45); }
+      50% { transform: scaleY(1.25); }
+    }
+    @keyframes ztSpeakRing {
+      0% { box-shadow: 0 0 0 0 rgba(255,255,255,0.75); }
+      70% { box-shadow: 0 0 0 8px rgba(255,255,255,0); }
+      100% { box-shadow: 0 0 0 0 rgba(255,255,255,0); }
+    }
+    @keyframes ztWaPulse {
+      0%, 100% { box-shadow: 0 8px 22px rgba(37,211,102,0.36); transform: translateY(0); }
+      50% { box-shadow: 0 12px 28px rgba(37,211,102,0.52); transform: translateY(-2px); }
+    }
+    #zt-wa-left {
+      position: fixed;
+      left: 18px;
+      bottom: 18px;
+      z-index: 518;
+      background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+      color: #ffffff;
+      border: 2px solid rgba(255,255,255,0.92);
+      border-radius: 999px;
+      padding: 9px 15px 9px 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: Inter, system-ui, sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      text-decoration: none;
+      animation: ztWaPulse 3.2s ease-in-out infinite;
+      transition: transform 0.2s ease;
+    }
+    #zt-wa-left:hover { transform: scale(1.04); color: #ffffff; }
+    @media (max-width: 640px) {
+      #zt-wa-left {
+        left: 12px;
+        bottom: 16px;
+        padding: 9px 13px 9px 10px;
+        font-size: 12.5px;
+      }
     }
     #zt-bot-fab {
       position: fixed;
@@ -137,21 +195,37 @@
       animation: ztBotPop 3.5s ease-in-out infinite;
     }
     .zt-bot-avatar {
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
-      object-fit: cover;
       border: 2px solid #ffffff;
+      background: #fff4ed;
+      overflow: hidden;
       flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
     .zt-bot-head-avatar {
-      width: 30px;
-      height: 30px;
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
-      object-fit: cover;
       border: 1.5px solid #f37022;
+      background: #fff4ed;
+      overflow: hidden;
       flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
+    .zt-char-svg { width: 100%; height: 100%; display: block; }
+    .zt-char-head { transform-box: fill-box; transform-origin: center; animation: ztCharBob 2.6s ease-in-out infinite; }
+    .zt-char-eye { transform-box: fill-box; transform-origin: center; animation: ztBlink 4.2s infinite; }
+    .zt-char-mouth-talk { display: none; transform-box: fill-box; transform-origin: center; }
+    #zt-bot-root.speaking .zt-bot-avatar,
+    #zt-bot-root.speaking .zt-bot-head-avatar { animation: ztSpeakRing 1s infinite; }
+    #zt-bot-root.speaking .zt-char-mouth-idle { display: none; }
+    #zt-bot-root.speaking .zt-char-mouth-talk { display: block; animation: ztMouthTalk 0.28s ease-in-out infinite; }
     #zt-bot-toast {
       position: fixed;
       right: 22px;
@@ -372,24 +446,48 @@
     ? 'Welcome to our Thank You Arcade! Have fun playing our travel mini-games, or ask me where to travel next!'
     : persona.greet(pageTopic);
 
-  const AVATAR_URL = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&q=80&auto=format&fm=webp';
+  const charSvg = `
+    <svg class="zt-char-svg" viewBox="0 0 64 64" aria-hidden="true">
+      <circle cx="32" cy="32" r="32" fill="#ffe8d6"/>
+      <g class="zt-char-head">
+        <path d="M16 32c0-11 7-19 16-19s16 8 16 19v13c0 2-2 4-5 4H21c-3 0-5-2-5-4V32z" fill="#2d1b18"/>
+        <path d="M22 48c0-6 4.5-9 10-9s10 3 10 9v16H22V48z" fill="#f37022"/>
+        <rect x="28" y="37" width="8" height="7" rx="3" fill="#f7c8a6"/>
+        <ellipse cx="32" cy="29" rx="11.5" ry="12.5" fill="#fbd3b6"/>
+        <path d="M20 27c2-7 8-10 14-10 5 0 9 3 10 8-3-3-7-4-12-3-5 1-9 3-12 5z" fill="#2d1b18"/>
+        <circle cx="26.5" cy="32.5" r="2" fill="#fca5a5" opacity="0.65"/>
+        <circle cx="37.5" cy="32.5" r="2" fill="#fca5a5" opacity="0.65"/>
+        <ellipse class="zt-char-eye" cx="27.5" cy="28.5" rx="1.7" ry="2" fill="#1f2937"/>
+        <ellipse class="zt-char-eye" cx="36.5" cy="28.5" rx="1.7" ry="2" fill="#1f2937"/>
+        <path class="zt-char-mouth-idle" d="M28.5 34.5q3.5 3 7 0" fill="none" stroke="#b91c1c" stroke-width="1.8" stroke-linecap="round"/>
+        <ellipse class="zt-char-mouth-talk" cx="32" cy="35" rx="2.8" ry="2.2" fill="#b91c1c"/>
+        <path d="M19 29a13 13 0 0 1 26 0" fill="none" stroke="#111317" stroke-width="1.8"/>
+        <rect x="17.5" y="27" width="3" height="6" rx="1.5" fill="#f37022"/>
+        <path d="M19 33q2 4 9 4.5" fill="none" stroke="#111317" stroke-width="1.3" stroke-linecap="round"/>
+      </g>
+    </svg>`;
+  const waSvg = `<svg width="20" height="20" viewBox="0 0 32 32" fill="#ffffff" aria-hidden="true"><path d="M16 3C8.82 3 3 8.82 3 16c0 2.29.6 4.53 1.74 6.5L3 29l6.68-1.71A12.93 12.93 0 0 0 16 29c7.18 0 13-5.82 13-13S23.18 3 16 3zm7.58 18.42c-.32.9-1.88 1.72-2.6 1.83-.68.1-1.54.15-2.49-.16-.58-.19-1.32-.44-2.27-.85-4-1.73-6.6-5.78-6.8-6.05-.2-.27-1.62-2.16-1.62-4.12 0-1.96 1.02-2.92 1.39-3.32.36-.4.79-.5 1.06-.5.26 0 .53 0 .76.01.24.01.57-.09.89.68.33.79 1.12 2.74 1.22 2.94.1.2.17.43.03.7-.13.27-.2.43-.4.66-.2.23-.42.52-.6.7-.2.2-.4.41-.17.81.23.4 1.02 1.69 2.2 2.74 1.51 1.35 2.78 1.77 3.18 1.97.4.2.63.17.86-.1.23-.27.99-1.16 1.25-1.56.27-.4.53-.33.9-.2.36.13 2.31 1.09 2.71 1.29.4.2.66.3.76.47.1.16.1.96-.22 1.86z"/></svg>`;
   const root = document.createElement('div');
   root.id = 'zt-bot-root';
   root.innerHTML = `
+    <a id="zt-wa-left" href="https://wa.me/918619928710" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp">
+      ${waSvg}
+      <span>WhatsApp</span>
+    </a>
     <div id="zt-bot-toast">
       <button type="button" id="zt-bot-toast-close" title="Mute voice &amp; dismiss" aria-label="Mute voice and dismiss">✕</button>
       <div style="display:flex;align-items:flex-start;gap:10px">
-        <img src="${AVATAR_URL}" alt="${persona.name}" class="zt-bot-avatar" style="width:32px;height:32px;border-color:#f37022">
+        <span class="zt-bot-avatar" style="width:34px;height:34px;border-color:#f37022">${charSvg}</span>
         <div><strong>${persona.name}:</strong> ${greetingText}</div>
       </div>
     </div>
     <button id="zt-bot-fab" type="button" aria-label="${persona.ask}">
-      <img src="${AVATAR_URL}" alt="${persona.name}" class="zt-bot-avatar">
+      <span class="zt-bot-avatar">${charSvg}</span>
       <span>${persona.ask}</span>
     </button>
     <div id="zt-bot-panel" role="dialog" aria-label="${persona.name} — Zentrevo Voice Guide">
       <div class="zt-bot-head">
-        <div class="zt-bot-title"><img src="${AVATAR_URL}" alt="${persona.name}" class="zt-bot-head-avatar"><span class="zt-bot-dot"></span> ${persona.name} · Zentrevo Guide</div>
+        <div class="zt-bot-title"><span class="zt-bot-head-avatar">${charSvg}</span><span class="zt-bot-dot"></span> ${persona.name} · Zentrevo Guide</div>
         <div class="zt-bot-actions">
           <button type="button" class="zt-bot-icon-btn" id="zt-bot-voice-toggle" title="Mute / Unmute voice" style="opacity:${voiceEnabled ? '1' : '0.45'}">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
