@@ -1841,3 +1841,32 @@ button { font-family: inherit; cursor: pointer; }
   #zt-lang-switcher { left: 12px !important; bottom: 16px !important; padding: 5px 10px !important; }
   #zt-side-review-toast { left: 12px !important; bottom: 66px !important; max-width: calc(100vw - 95px) !important; }
 }
+
+/* ── FULL MOBILE OPTIMIZATION (<= 768px & <= 480px) ── */
+@media (max-width: 768px) {
+  input, select, textarea { font-size: 16px !important; }
+  img, video, iframe { max-width: 100% !important; }
+  .container { padding: 0 16px; }
+  .hero-search-controls { flex-direction: column; align-items: stretch; }
+  .btn-hero-search { width: 100%; justify-content: center; }
+  .cards-4, .pkg-grid-4, .insta-grid, .blog-grid-3, .reviews-grid { grid-template-columns: 1fr !important; gap: 14px !important; }
+  .bento-grid { grid-template-columns: 1fr !important; grid-template-rows: auto !important; }
+  .bento-item, .bento-item.bento-tall, .bento-item.bento-wide { grid-column: auto !important; grid-row: auto !important; height: 200px !important; }
+  .offer-card { grid-template-columns: 1fr !important; }
+  .offer-card-img { height: 200px !important; }
+  .sub-hero { padding: 48px 16px; }
+  .card-surface { padding: 22px 16px; }
+  .about-photo { height: 240px; }
+  .ty-stage { padding: 48px 16px 54px; }
+  .ty-hero-card { padding: 28px 18px; border-radius: 20px; }
+  .ty-nav-tabs { border-radius: 16px; }
+  .ty-nav-tab { min-width: 100%; }
+}
+@media (max-width: 480px) {
+  .brand-logo { font-size: 19px; }
+  .brand-logo img { width: 28px; height: 28px; margin-right: 8px; }
+  .hero-center h1 { font-size: 27px; }
+  .sec-h2 { font-size: 22px; }
+  .exp-card { flex: 0 0 82vw; height: 330px; }
+  .live-card { height: 250px; }
+}

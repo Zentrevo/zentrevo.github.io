@@ -536,3 +536,34 @@ footer a:hover, .site-footer a:hover { color: #f37022 !important; }
   #zt-lang-switcher { left: 12px !important; bottom: 16px !important; padding: 5px 10px !important; }
   #zt-side-review-toast { left: 12px !important; bottom: 66px !important; max-width: calc(100vw - 95px) !important; }
 }
+
+/* ── FULL MOBILE OPTIMIZATION FOR ALL SUBPAGES (<= 768px & <= 480px) ── */
+@media (max-width: 768px) {
+  html, body { overflow-x: hidden !important; max-width: 100% !important; }
+  input, select, textarea { font-size: 16px !important; }
+  img, video, iframe { max-width: 100% !important; }
+  table { display: block !important; overflow-x: auto !important; max-width: 100% !important; }
+  .page-header { padding: 28px 16px 24px !important; }
+  .grid-listing { grid-template-columns: 1fr !important; padding: 0 16px 40px !important; gap: 16px !important; }
+  .breadcrumb { padding: 18px 16px 0 !important; font-size: 12px !important; }
+  .guide-hero { padding: 16px 16px 24px !important; }
+  .guide-hero-img { height: 220px !important; border-radius: 14px !important; }
+  .guide-body { padding: 0 16px 32px !important; }
+  .guide-section p, .blog-content p { font-size: 15px !important; line-height: 1.7 !important; }
+  .guide-cta-box { padding: 20px 16px !important; margin: 24px 0 !important; }
+  .related-tours, .related { padding: 28px 16px !important; }
+  .related-grid { grid-template-columns: 1fr !important; }
+  .blog-hero { min-height: 280px !important; padding: 36px 16px 24px !important; }
+  .blog-layout { grid-template-columns: 1fr !important; padding: 24px 16px !important; gap: 24px !important; }
+  .blog-img-full { height: 220px !important; }
+  .zt-inline-form-wrap { padding: 0 16px !important; margin: 28px auto !important; }
+  .zt-inline-form-card { padding: 22px 16px !important; gap: 20px !important; }
+  .zt-btn-submit, .zt-btn-wa { width: 100% !important; min-height: 44px !important; }
+  .zt-anim-footer { padding: 34px 16px 76px !important; }
+}
+@media (max-width: 480px) {
+  .site-header .brand-logo { font-size: 19px !important; }
+  .site-header .brand-logo img { width: 28px !important; height: 28px !important; margin-right: 8px !important; }
+  .site-header .btn-nav-cta { padding: 7px 11px !important; font-size: 12px !important; }
+  .guide-hero h1, .blog-hero h1, .page-header .sec-title { font-size: 26px !important; }
+}
