@@ -124,17 +124,33 @@
       z-index: 520;
       background: linear-gradient(135deg, #f37022 0%, #ea580c 100%);
       color: #fff;
-      border: none;
+      border: 2px solid rgba(255,255,255,0.9);
       border-radius: 999px;
-      padding: 11px 18px;
+      padding: 6px 16px 6px 6px;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
       font-family: Inter, system-ui, sans-serif;
       font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
       animation: ztBotPop 3.5s ease-in-out infinite;
+    }
+    .zt-bot-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #ffffff;
+      flex-shrink: 0;
+    }
+    .zt-bot-head-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid #f37022;
+      flex-shrink: 0;
     }
     #zt-bot-toast {
       position: fixed;
@@ -356,20 +372,24 @@
     ? 'Welcome to our Thank You Arcade! Have fun playing our travel mini-games, or ask me where to travel next!'
     : persona.greet(pageTopic);
 
+  const AVATAR_URL = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&q=80&auto=format&fm=webp';
   const root = document.createElement('div');
   root.id = 'zt-bot-root';
   root.innerHTML = `
     <div id="zt-bot-toast">
       <button type="button" id="zt-bot-toast-close" title="Mute voice &amp; dismiss" aria-label="Mute voice and dismiss">✕</button>
-      <strong>${persona.name}:</strong> ${greetingText}
+      <div style="display:flex;align-items:flex-start;gap:10px">
+        <img src="${AVATAR_URL}" alt="${persona.name}" class="zt-bot-avatar" style="width:32px;height:32px;border-color:#f37022">
+        <div><strong>${persona.name}:</strong> ${greetingText}</div>
+      </div>
     </div>
     <button id="zt-bot-fab" type="button" aria-label="${persona.ask}">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+      <img src="${AVATAR_URL}" alt="${persona.name}" class="zt-bot-avatar">
       <span>${persona.ask}</span>
     </button>
     <div id="zt-bot-panel" role="dialog" aria-label="${persona.name} — Zentrevo Voice Guide">
       <div class="zt-bot-head">
-        <div class="zt-bot-title"><span class="zt-bot-dot"></span> ${persona.name} · Zentrevo Guide</div>
+        <div class="zt-bot-title"><img src="${AVATAR_URL}" alt="${persona.name}" class="zt-bot-head-avatar"><span class="zt-bot-dot"></span> ${persona.name} · Zentrevo Guide</div>
         <div class="zt-bot-actions">
           <button type="button" class="zt-bot-icon-btn" id="zt-bot-voice-toggle" title="Mute / Unmute voice" style="opacity:${voiceEnabled ? '1' : '0.45'}">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
