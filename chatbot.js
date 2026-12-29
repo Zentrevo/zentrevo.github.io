@@ -404,6 +404,7 @@
               <button type="button" class="zt-star-btn active" data-s="5">★</button>
             </div>
             <input type="text" class="zt-rev-input" id="zt-rev-name" placeholder="Your name (e.g. Aarav)">
+            <input type="text" class="zt-rev-input" id="zt-rev-country" placeholder="Your country (e.g. India)">
             <input type="text" class="zt-rev-input" id="zt-rev-comment" placeholder="Share your experience...">
             <button type="button" class="zt-rev-submit" id="zt-rev-submit">Submit Review &amp; Play Games →</button>
           </div>
@@ -424,17 +425,22 @@
 
         revDiv.querySelector('#zt-rev-submit').addEventListener('click', () => {
           const revName = (revDiv.querySelector('#zt-rev-name').value || '').trim() || 'Verified Traveller';
+          const revCountry = (revDiv.querySelector('#zt-rev-country').value || '').trim() || 'Worldwide';
           const revComment = (revDiv.querySelector('#zt-rev-comment').value || '').trim() || 'Smooth, thoughtful travel planning on Zentrevo!';
           const todayStr = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-          try {
-            const list = JSON.parse(localStorage.getItem('zt_user_reviews') || '[]');
-            list.unshift({ name: revName, stars: selectedStars, comment: revComment, date: todayStr, page: pageTopic });
-            localStorage.setItem('zt_user_reviews', JSON.stringify(list.slice(0, 12)));
-          } catch (_) {}
+          // Only store and display good reviews (4 or 5 stars) on the website
+          if (selectedStars >= 4) {
+            try {
+              const list = JSON.parse(localStorage.getItem('zt_user_reviews') || '[]');
+              list.unshift({ name: revName, country: revCountry, stars: selectedStars, comment: revComment, date: todayStr, page: pageTopic });
+              localStorage.setItem('zt_user_reviews', JSON.stringify(list.slice(0, 12)));
+            } catch (_) {}
+          }
           try {
             const fd = new FormData();
             fd.append('type', 'Website Review');
             fd.append('name', revName);
+            fd.append('country', revCountry);
             fd.append('stars', String(selectedStars));
             fd.append('comment', revComment);
             fd.append('page', pageTopic);
@@ -531,24 +537,28 @@
   }
 })();
 
-// Show latest user-submitted review badge across all pages
+// Show latest good review (4-5 stars) as a side live-user popup for 20 seconds only
 (function () {
   try {
-    const list = JSON.parse(localStorage.getItem('zt_user_reviews') || '[]');
-    if (!list.length) return;
+    const list = JSON.parse(localStorage.getItem('zt_user_reviews') || '[]').filter(r => (r.stars || 0) >= 4);
+    if (!list.length || document.getElementById('zt-side-review-toast')) return;
     const latest = list[0];
-    const footer = document.querySelector('footer, .site-footer');
-    if (!footer || document.getElementById('zt-site-review-strip')) return;
-    const strip = document.createElement('div');
-    strip.id = 'zt-site-review-strip';
-    strip.style.cssText = 'max-width:1100px;margin:24px auto 0;padding:16px 22px;background:#fff7f2;border:1px solid rgba(243,112,34,0.28);border-radius:14px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;font-family:Inter,system-ui,sans-serif;';
-    strip.innerHTML = `
-      <div>
-        <div style="font-size:12px;font-weight:700;color:#f37022;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:3px">${'★'.repeat(latest.stars || 5)} Latest Traveller Review · ${latest.name}</div>
-        <div style="font-size:14px;color:#111317;font-weight:500">“${latest.comment}”</div>
+    const box = document.createElement('div');
+    box.id = 'zt-side-review-toast';
+    box.style.cssText = 'position:fixed;left:18px;bottom:76px;z-index:515;max-width:300px;background:#ffffff;border:1px solid #e5e7eb;border-left:4px solid #f37022;border-radius:14px;padding:12px 14px;box-shadow:0 14px 34px rgba(0,0,0,0.16);font-family:Inter,system-ui,sans-serif;transition:opacity 0.4s ease;';
+    box.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <span style="color:#f59e0b;font-size:13px;letter-spacing:1px">${'★'.repeat(latest.stars)}</span>
+        <button type="button" aria-label="Close" style="background:none;border:none;color:#9ca3af;font-size:14px;cursor:pointer;line-height:1">✕</button>
       </div>
-      <a href="${(window.location.pathname.match(/^\/(af|ar|bn|fr|de|pt|ro|ru|es|tr|ms)\//) ? '/' + RegExp.$1 + '/' : '/')}index.html#reviews" style="font-size:13px;font-weight:700;color:#f37022;text-decoration:none;white-space:nowrap">View All Reviews →</a>
+      <div style="font-size:12.5px;font-weight:700;color:#111317;margin-bottom:3px">${latest.name}${latest.country ? ' · ' + latest.country : ''}</div>
+      <div style="font-size:12.5px;color:#4b5563;line-height:1.45">“${latest.comment}”</div>
     `;
-    footer.parentNode.insertBefore(strip, footer);
+    document.body.appendChild(box);
+    box.querySelector('button').addEventListener('click', () => box.remove());
+    setTimeout(() => {
+      box.style.opacity = '0';
+      setTimeout(() => { if (box.parentNode) box.remove(); }, 450);
+    }, 20000);
   } catch (_) {}
 })();
