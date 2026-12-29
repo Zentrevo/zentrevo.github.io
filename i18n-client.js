@@ -1,4 +1,4 @@
-/* ── ZENTREVO CLIENT-SIDE I18N TRANSLATOR & LANGUAGE SWITCHER ── */
+/* ── ZENTREVO CLIENT-SIDE I18N: AUTO-DETECT, STICKY LINKS & TRANSLATOR ── */
 (function () {
   const LANGS = {
     en: 'English',
@@ -16,30 +16,102 @@
   };
 
   const parts = window.location.pathname.split('/').filter(Boolean);
-  const currentLang = (parts.length > 0 && LANGS[parts[0]]) ? parts[0] : 'en';
+  const urlLang = (parts.length > 0 && LANGS[parts[0]]) ? parts[0] : null;
+  const savedLang = (function () {
+    try { return localStorage.getItem('zt_lang'); } catch (_) { return null; }
+  })();
 
-  // Keep internal navigation inside the active language prefix
+  // 1. Auto-redirect to user's native browser language on English URLs (unless user explicitly chose 'en')
+  if (!urlLang && savedLang !== 'en') {
+    let targetLang = (savedLang && LANGS[savedLang]) ? savedLang : null;
+    if (!targetLang) {
+      const browserLangs = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || 'en'];
+      for (let i = 0; i < browserLangs.length; i++) {
+        const code = String(browserLangs[i] || '').toLowerCase().split('-')[0];
+        if (code && code !== 'en' && LANGS[code]) {
+          targetLang = code;
+          break;
+        }
+      }
+    }
+    if (targetLang && targetLang !== 'en') {
+      try { localStorage.setItem('zt_lang', targetLang); } catch (_) {}
+      const cleanPath = window.location.pathname.startsWith('/') ? window.location.pathname : ('/' + window.location.pathname);
+      window.location.replace('/' + targetLang + cleanPath + window.location.search + window.location.hash);
+      return;
+    }
+  }
+
+  const currentLang = urlLang || 'en';
+  if (urlLang) {
+    try { localStorage.setItem('zt_lang', urlLang); } catch (_) {}
+  }
+
+  // Helper: convert any internal URL to stay within /<currentLang>/
+  function localizeUrl(rawHref) {
+    if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('mailto:') || rawHref.startsWith('tel:') || rawHref.startsWith('javascript:')) {
+      return rawHref;
+    }
+    try {
+      const u = new URL(rawHref, window.location.href);
+      if (u.origin !== window.location.origin) return rawHref;
+      let p = u.pathname.replace(/^\/+/, '');
+      const firstSeg = p.split('/')[0];
+      if (LANGS[firstSeg]) p = p.slice(firstSeg.length).replace(/^\/+/, '');
+      return '/' + currentLang + '/' + p + u.search + u.hash;
+    } catch (_) {
+      return rawHref;
+    }
+  }
+
+  function rewriteLinks(root) {
+    if (currentLang === 'en') return;
+    (root || document).querySelectorAll('a[href]').forEach(function (a) {
+      const h = a.getAttribute('href');
+      const next = localizeUrl(h);
+      if (next !== h) a.setAttribute('href', next);
+    });
+  }
+
   if (currentLang !== 'en') {
     document.documentElement.lang = currentLang;
     if (currentLang === 'ar') document.documentElement.dir = 'rtl';
 
-    document.addEventListener('DOMContentLoaded', function () {
-      document.querySelectorAll('a[href]').forEach(function (a) {
-        const href = a.getAttribute('href');
-        if (!href || href.startsWith('#') || href.startsWith('http') || href.startsWith('mailto:') || href.startsWith('tel:')) return;
-        // Normalize relative link to root path, then prefix with /<lang>/
-        try {
-          const u = new URL(href, window.location.href);
-          if (u.origin === window.location.origin && !u.pathname.startsWith('/' + currentLang + '/')) {
-            const cleanPath = u.pathname.replace(/^\/+/, '');
-            a.setAttribute('href', '/' + currentLang + '/' + cleanPath + u.search + u.hash);
+    // Capture-phase click interception: guarantees EVERY internal link (including search & dynamic cards) stays in currentLang
+    document.addEventListener('click', function (e) {
+      const a = e.target.closest('a[href]');
+      if (!a) return;
+      const h = a.getAttribute('href');
+      if (!h || h.startsWith('#') || h.startsWith('mailto:') || h.startsWith('tel:')) return;
+      try {
+        const u = new URL(h, window.location.href);
+        if (u.origin === window.location.origin) {
+          const next = localizeUrl(h);
+          if (u.pathname + u.search + u.hash !== next) {
+            e.preventDefault();
+            window.location.href = next;
           }
-        } catch (_) {}
+        }
+      } catch (_) {}
+    }, true);
+
+    document.addEventListener('DOMContentLoaded', function () {
+      rewriteLinks(document);
+      const obs = new MutationObserver(function (muts) {
+        muts.forEach(function (m) {
+          m.addedNodes.forEach(function (node) {
+            if (node.nodeType === 1) {
+              if (node.tagName === 'A') rewriteLinks(node.parentElement || document);
+              else if (node.querySelectorAll) rewriteLinks(node);
+            }
+          });
+        });
       });
+      obs.observe(document.body, { childList: true, subtree: true });
     });
   }
 
-  // Inject floating / footer-adjacent language switcher
+  // Language Switcher Pill
   function mountSwitcher() {
     if (document.getElementById('zt-lang-switcher')) return;
     const sw = document.createElement('div');
@@ -57,6 +129,7 @@
     });
     select.addEventListener('change', function () {
       const target = select.value;
+      try { localStorage.setItem('zt_lang', target); } catch (_) {}
       let path = window.location.pathname;
       if (currentLang !== 'en') {
         path = path.replace(new RegExp('^/' + currentLang + '(?=/|$)'), '') || '/';
@@ -68,11 +141,11 @@
     document.body.appendChild(sw);
   }
 
-  // Translate visible text nodes for non-English pages with localStorage cache
+  // Translate visible text nodes & input placeholders
   async function translatePage() {
     if (currentLang === 'en') return;
 
-    const cacheKey = 'zt_i18n_' + currentLang + '_v1';
+    const cacheKey = 'zt_i18n_' + currentLang + '_v2';
     let cache = {};
     try { cache = JSON.parse(localStorage.getItem(cacheKey) || '{}'); } catch (_) {}
 
@@ -94,21 +167,37 @@
     const nodes = [];
     while (walker.nextNode()) nodes.push(walker.currentNode);
 
+    const placeholders = Array.from(document.querySelectorAll('input[placeholder], textarea[placeholder]'));
+
     const toFetch = [];
     const seen = new Set();
-    nodes.forEach(function (n) {
-      const t = n.nodeValue.trim();
-      if (cache[t]) {
-        n.nodeValue = n.nodeValue.replace(t, cache[t]);
-      } else if (!seen.has(t)) {
+
+    function queueText(t) {
+      if (t && !cache[t] && !seen.has(t)) {
         seen.add(t);
         toFetch.push(t);
       }
+    }
+
+    nodes.forEach(function (n) {
+      const t = n.nodeValue.trim();
+      if (cache[t]) n.nodeValue = n.nodeValue.replace(t, cache[t]);
+      else queueText(t);
     });
+
+    placeholders.forEach(function (el) {
+      const ph = (el.getAttribute('placeholder') || '').trim();
+      if (cache[ph]) el.setAttribute('placeholder', cache[ph]);
+      else queueText(ph);
+    });
+
+    if (document.title) {
+      if (cache[document.title]) document.title = cache[document.title];
+      else queueText(document.title);
+    }
 
     if (!toFetch.length) return;
 
-    // Batch translate in parallel chunks of 12
     async function fetchOne(text) {
       try {
         const url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=' +
@@ -134,6 +223,11 @@
         const t = n.nodeValue.trim();
         if (cache[t]) n.nodeValue = n.nodeValue.replace(t, cache[t]);
       });
+      placeholders.forEach(function (el) {
+        const ph = (el.getAttribute('placeholder') || '').trim();
+        if (cache[ph]) el.setAttribute('placeholder', cache[ph]);
+      });
+      if (cache[document.title]) document.title = cache[document.title];
     }
 
     try { localStorage.setItem(cacheKey, JSON.stringify(cache)); } catch (_) {}
