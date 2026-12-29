@@ -266,12 +266,119 @@
     try { localStorage.setItem(cacheKey, JSON.stringify(cache)); } catch (_) {}
   }
 
+  function mountAnimatedFooter() {
+    const oldFooter = document.querySelector('footer, .site-footer');
+    if (!oldFooter || oldFooter.classList.contains('zt-anim-footer')) return;
+
+    const prefix = currentLang === 'en' ? '/' : ('/' + currentLang + '/');
+    const footer = document.createElement('footer');
+    footer.className = 'zt-anim-footer';
+
+    let langOptions = '';
+    Object.keys(LANGS).forEach(function (code) {
+      langOptions += `<option value="${code}"${code === currentLang ? ' selected' : ''}>🌐 ${LANGS[code]}</option>`;
+    });
+
+    footer.innerHTML = `
+      <div class="zt-f-inner">
+        <div class="zt-f-hero-brand">
+          <img src="/logo-icon.png" alt="Zentrevo logo">
+          <div class="zt-f-wordmark">ZENTREVO</div>
+        </div>
+        <div class="zt-f-meta-bar">
+          <div class="zt-f-tagline">Curated Travel Made Easy — Personalized Luxury Journeys &amp; Visa Assistance Worldwide</div>
+          <div class="zt-f-address">+91 8619928710 &nbsp;·&nbsp; zentrevo.official@outlook.com</div>
+          <div class="zt-f-lang-box">
+            <span>Language</span>
+            <select class="zt-f-lang-select" aria-label="Footer language selector">${langOptions}</select>
+          </div>
+        </div>
+        <div class="zt-f-cols">
+          <div class="zt-f-col">
+            <h5>Tours</h5>
+            <ul>
+              <li><a href="${prefix}tours.html">All Curated Tours</a></li>
+              <li><a href="${prefix}tours/maldives-overwater-escape.html">Maldives Overwater Escape</a></li>
+              <li><a href="${prefix}tours/japan-heritage-journey.html">Japan Heritage Journey</a></li>
+              <li><a href="${prefix}tours/swiss-alps-retreat.html">Swiss Alps Retreat</a></li>
+              <li><a href="${prefix}tours/dubai-city-desert-escape.html">Dubai City &amp; Desert</a></li>
+              <li><a href="${prefix}tours/bali-cultural-retreat.html">Bali Cultural Retreat</a></li>
+              <li><a href="${prefix}tours/santorini-honeymoon.html">Santorini Honeymoon</a></li>
+              <li><a href="${prefix}tours/iceland-northern-lights-tour.html">Iceland Northern Lights</a></li>
+            </ul>
+          </div>
+          <div class="zt-f-col">
+            <h5>Destinations</h5>
+            <ul>
+              <li><a href="${prefix}destinations.html">All Destinations</a></li>
+              <li><a href="${prefix}destinations/ladakh.html">Ladakh</a></li>
+              <li><a href="${prefix}destinations/kerala-backwaters.html">Kerala Backwaters</a></li>
+              <li><a href="${prefix}destinations/paris.html">Paris</a></li>
+              <li><a href="${prefix}destinations/dubai.html">Dubai</a></li>
+              <li><a href="${prefix}destinations/tokyo.html">Tokyo</a></li>
+              <li><a href="${prefix}destinations/maldives.html">Maldives</a></li>
+              <li><a href="${prefix}destinations/goa.html">Goa</a></li>
+            </ul>
+          </div>
+          <div class="zt-f-col">
+            <h5>Visa &amp; Resources</h5>
+            <ul>
+              <li><a href="${prefix}visa.html">All Visa Services</a></li>
+              <li><a href="${prefix}visa/schengen-europe-visa.html">Schengen Europe Visa</a></li>
+              <li><a href="${prefix}visa/usa-visa.html">USA Visa</a></li>
+              <li><a href="${prefix}visa/uk-visa.html">UK Visa</a></li>
+              <li><a href="${prefix}visa/japan-visa.html">Japan Visa</a></li>
+              <li><a href="${prefix}visa/uae-dubai-visa.html">UAE / Dubai Visa</a></li>
+              <li><a href="${prefix}blog.html">Travel Blog</a></li>
+              <li><a href="${prefix}faq.html">FAQs</a></li>
+            </ul>
+          </div>
+          <div class="zt-f-col">
+            <h5>Company &amp; Social</h5>
+            <ul>
+              <li><a href="${prefix}index.html">Home</a></li>
+              <li><a href="${prefix}about.html">About Us</a></li>
+              <li><a href="${prefix}contact.html">Contact Us</a></li>
+              <li><a href="${prefix}privacy-policy.html">Privacy Policy</a></li>
+              <li><a href="${prefix}terms.html">Terms &amp; Conditions</a></li>
+              <li><a href="${prefix}sitemap.html">Sitemap</a></li>
+              <li><a href="https://www.instagram.com/zentrevo_travel/" target="_blank" rel="noopener me">Instagram</a></li>
+              <li><a href="https://www.youtube.com/@zentrevo_travel" target="_blank" rel="noopener me">YouTube</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="zt-f-bottom">
+          <span>© 2026 Zentrevo. All rights reserved.</span>
+          <span>Crafted with care for curious travellers worldwide.</span>
+        </div>
+      </div>
+    `;
+
+    oldFooter.parentNode.replaceChild(footer, oldFooter);
+
+    const fSel = footer.querySelector('.zt-f-lang-select');
+    if (fSel) {
+      fSel.addEventListener('change', function () {
+        const target = fSel.value;
+        try { localStorage.setItem('zt_lang', target); } catch (_) {}
+        let path = window.location.pathname;
+        if (currentLang !== 'en') {
+          path = path.replace(new RegExp('^/' + currentLang + '(?=/|$)'), '') || '/';
+        }
+        if (!path.startsWith('/')) path = '/' + path;
+        window.location.href = (target === 'en') ? path : ('/' + target + path);
+      });
+    }
+  }
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () {
+      mountAnimatedFooter();
       mountSwitcher();
       translatePage();
     });
   } else {
+    mountAnimatedFooter();
     mountSwitcher();
     translatePage();
   }

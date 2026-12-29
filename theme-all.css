@@ -282,3 +282,122 @@ footer a:hover, .site-footer a:hover { color: #f37022 !important; }
 @media (max-width: 768px) {
   .nav-links { background: #ffffff !important; border-bottom: 1px solid #e5e7eb !important; }
 }
+
+/* ── ANIMATED AKOOL-STYLE ZENTREVO FOOTER ── */
+.zt-anim-footer {
+  position: relative;
+  margin-top: 56px;
+  border-radius: 28px 28px 0 0 !important;
+  padding: 54px 24px 36px !important;
+  color: #ffffff !important;
+  overflow: hidden;
+  background: linear-gradient(125deg, #2563eb 0%, #3b82f6 32%, #0ea5e9 65%, #1d4ed8 100%) !important;
+  background-size: 240% 240% !important;
+  animation: ztFooterGradient 12s ease infinite;
+  border-top: none !important;
+}
+@keyframes ztFooterGradient {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.zt-anim-footer::before {
+  content: '';
+  position: absolute;
+  inset: -40% -20% auto -20%;
+  height: 360px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.18) 0%, transparent 65%);
+  pointer-events: none;
+  animation: ztFooterGlow 8s ease-in-out infinite alternate;
+}
+@keyframes ztFooterGlow {
+  0% { transform: translate(-6%, 0) scale(1); }
+  100% { transform: translate(6%, 12px) scale(1.08); }
+}
+.zt-f-inner { position: relative; z-index: 2; max-width: 1260px; margin: 0 auto; }
+.zt-f-hero-brand { display: flex; align-items: center; gap: 20px; margin-bottom: 18px; }
+.zt-f-hero-brand img {
+  width: clamp(56px, 7vw, 96px);
+  height: clamp(56px, 7vw, 96px);
+  background: rgba(255, 255, 255, 0.96);
+  border-radius: 22px;
+  padding: 8px;
+  object-fit: contain;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.16);
+  animation: ztFloatIcon 4.5s ease-in-out infinite;
+}
+@keyframes ztFloatIcon {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+.zt-f-wordmark {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: clamp(42px, 8.2vw, 112px);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  line-height: 0.95;
+  color: #f8fafc;
+  text-transform: uppercase;
+  user-select: none;
+}
+.zt-f-meta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding-bottom: 36px;
+  margin-bottom: 34px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+}
+.zt-f-tagline { font-size: 16px; font-weight: 700; color: #ffffff; max-width: 340px; line-height: 1.45; }
+.zt-f-address { font-size: 13.5px; color: rgba(255, 255, 255, 0.9); font-weight: 500; }
+.zt-f-lang-box { display: flex; flex-direction: column; gap: 5px; }
+.zt-f-lang-box span { font-size: 11px; color: rgba(255, 255, 255, 0.8); font-weight: 600; }
+.zt-f-lang-select {
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  color: #ffffff;
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+.zt-f-lang-select option { color: #111317; background: #ffffff; }
+.zt-f-cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; margin-bottom: 34px; }
+.zt-f-col h5 {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.72) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 14px;
+}
+.zt-f-col ul { list-style: none; display: flex; flex-direction: column; gap: 9px; margin: 0; padding: 0; }
+.zt-f-col a {
+  color: #ffffff !important;
+  font-size: 13.5px;
+  font-weight: 500;
+  text-decoration: none;
+  display: inline-block;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+.zt-f-col a:hover { transform: translateX(5px); opacity: 0.85; color: #ffffff !important; }
+.zt-f-bottom {
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.85);
+}
+@media (max-width: 860px) { .zt-f-cols { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 520px) {
+  .zt-f-cols { grid-template-columns: 1fr; }
+  .zt-anim-footer { border-radius: 20px 20px 0 0 !important; padding: 38px 18px 28px !important; }
+}
