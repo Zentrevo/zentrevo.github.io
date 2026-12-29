@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Zentrevo Private Studio — Pages, Keywords, Leads &amp; Reviews</title>
+  <link rel="icon" type="image/png" href="logo-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', system-ui, sans-serif; background: #f3f5f9; color: #111317; line-height: 1.5; }
+    .lock-screen {
+      position: fixed; inset: 0; z-index: 999; background: #0f172a; color: #fff;
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .lock-card {
+      background: #1e293b; border: 1px solid rgba(255,255,255,0.12); border-radius: 20px;
+      padding: 34px 28px; width: 100%; max-width: 380px; text-align: center;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.4);
+    }
+    .lock-card h1 { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
+    .lock-card p { font-size: 13px; color: #94a3b8; margin-bottom: 18px; }
+    .lock-card input {
+      width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid #334155;
+      background: #0f172a; color: #fff; font-size: 16px; text-align: center; margin-bottom: 12px;
+    }
+    .btn {
+      background: #f37022; color: #fff; border: none; border-radius: 10px;
+      padding: 10px 18px; font-size: 13.5px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:hover { background: #e05d10; }
+    .btn-ghost { background: #fff; color: #111317; border: 1px solid #d1d5db; }
+    .btn-ghost:hover { background: #f8fafc; }
+
+    .topbar {
+      background: #111317; color: #fff; padding: 14px 24px; display: flex;
+      align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    }
+    .topbar-brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 17px; }
+    .topbar-brand img { width: 28px; height: 28px; background: #fff; border-radius: 50%; padding: 2px; }
+    .topbar-badge { font-size: 11px; background: rgba(243,112,34,0.2); color: #fdba74; padding: 3px 10px; border-radius: 999px; font-weight: 700; }
+
+    .wrap { max-width: 1320px; margin: 24px auto; padding: 0 20px; }
+    .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 22px; }
+    .stat { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 16px 18px; }
+    .stat small { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #6b7280; letter-spacing: 0.06em; }
+    .stat strong { display: block; font-size: 26px; font-weight: 800; color: #111317; margin-top: 4px; }
+
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .tab {
+      padding: 9px 16px; border-radius: 999px; border: 1px solid #d1d5db; background: #fff;
+      font-weight: 700; font-size: 13px; color: #374151; cursor: pointer;
+    }
+    .tab.active { background: #f37022; border-color: #f37022; color: #fff; }
+
+    .panel { display: none; background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 22px; box-shadow: 0 4px 18px rgba(0,0,0,0.04); }
+    .panel.active { display: block; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+    .search-in { padding: 9px 13px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 13.5px; min-width: 240px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #6b7280; background: #f8fafc; }
+    td a { color: #2563eb; font-weight: 600; text-decoration: none; word-break: break-all; }
+    td a:hover { text-decoration: underline; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #fff3ec; color: #f37022; }
+    .kw-form { display: grid; grid-template-columns: 1.5fr 1.2fr 1fr auto; gap: 10px; margin-bottom: 18px; }
+    .kw-form input, .kw-form select { padding: 9px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 13px; }
+    @media (max-width: 900px) {
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .kw-form { grid-template-columns: 1fr; }
+      table { display: block; overflow-x: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="lock-screen" id="lock-screen">
+    <div class="lock-card">
+      <img src="logo-icon.png" alt="Zentrevo" width="44" height="44" style="background:#fff;border-radius:50%;padding:4px;margin:0 auto 12px;display:block">
+      <h1>Zentrevo Private Studio</h1>
+      <p>Owner-only workspace (PIN: <strong>2026</strong>)</p>
+      <input type="password" id="pin-input" placeholder="Enter PIN" autocomplete="off">
+      <button type="button" class="btn" id="pin-btn" style="width:100%;justify-content:center">Unlock Panel</button>
+      <div id="pin-err" style="color:#f87171;font-size:12.5px;margin-top:10px;display:none">Incorrect PIN</div>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-brand">
+      <img src="logo-icon.png" alt="Zentrevo">
+      <span>Zentrevo Private Studio</span>
+      <span class="topbar-badge">NoIndex · Owner Only</span>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <a href="https://zentrevo.github.io/" target="_blank" rel="noopener" class="btn">View Live Site →</a>
+      <button type="button" class="btn btn-ghost" id="lock-btn">Lock</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="stats">
+      <div class="stat"><small>Live Pages</small><strong id="st-pages">0</strong></div>
+      <div class="stat"><small>Long-Tail Keywords</small><strong id="st-kw">0</strong></div>
+      <div class="stat"><small>Form Enquiries</small><strong id="st-enq">0</strong></div>
+      <div class="stat"><small>Bot Queries</small><strong id="st-bot">0</strong></div>
+      <div class="stat"><small>Saved Reviews</small><strong id="st-rev">0</strong></div>
+    </div>
+
+    <div class="tabs">
+      <button type="button" class="tab active" data-tab="keywords">Long-Tail Keywords &amp; URLs</button>
+      <button type="button" class="tab" data-tab="pages">All Live Pages</button>
+      <button type="button" class="tab" data-tab="enquiries">Form Enquiries</button>
+      <button type="button" class="tab" data-tab="queries">User Bot Queries</button>
+      <button type="button" class="tab" data-tab="reviews">Reviews Manager</button>
+    </div>
+
+    <!-- TAB 1: KEYWORDS -->
+    <section class="panel active" id="tab-keywords">
+      <div class="toolbar">
+        <div>
+          <h2 style="font-size:18px;font-weight:800">Long-Tail Blog Keywords &amp; Target URLs</h2>
+          <p style="font-size:13px;color:#6b7280">Add new keywords, assign target blog URLs, and link directly to live Zentrevo pages.</p>
+        </div>
+        <button type="button" class="btn btn-ghost" id="export-kw">Export Keywords CSV</button>
+      </div>
+      <form class="kw-form" id="kw-form">
+        <input type="text" id="kw-text" placeholder="Long-tail keyword (e.g. maldives overwater villa vs beach villa)" required>
+        <input type="text" id="kw-url" placeholder="Blog URL slug (e.g. blog/maldives-villa-guide.html)" required>
+        <input type="text" id="kw-target" placeholder="Internal link (e.g. tours/maldives-overwater-escape.html)">
+        <button type="submit" class="btn">+ Add Keyword</button>
+      </form>
+      <table>
+        <thead><tr><th>Long-Tail Keyword</th><th>Blog URL</th><th>Money Page Link</th><th>Status</th></tr></thead>
+        <tbody id="kw-tbody"></tbody>
+      </table>
+    </section>
+
+    <!-- TAB 2: ALL LIVE PAGES -->
+    <section class="panel" id="tab-pages">
+      <div class="toolbar">
+        <h2 style="font-size:18px;font-weight:800">All Live Pages Directory</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <input type="text" class="search-in" id="page-search" placeholder="Filter pages by title or URL...">
+          <select class="search-in" id="page-type" style="min-width:140px">
+            <option value="all">All Types</option>
+            <option value="page">Core Pages</option>
+            <option value="blog">Blog Posts</option>
+            <option value="tour">Tours</option>
+            <option value="destination">Destinations</option>
+            <option value="visa">Visas</option>
+          </select>
+        </div>
+      </div>
+      <table>
+        <thead><tr><th>Title</th><th>Type</th><th>Live URL</th></tr></thead>
+        <tbody id="pages-tbody"></tbody>
+      </table>
+    </section>
+
+    <!-- TAB 3: FORM ENQUIRIES -->
+    <section class="panel" id="tab-enquiries">
+      <div class="toolbar">
+        <div>
+          <h2 style="font-size:18px;font-weight:800">Collected Form Enquiries</h2>
+          <p style="font-size:13px;color:#6b7280">Local browser enquiries + Formspree cloud inbox for all visitors.</p>
+        </div>
+        <a href="https://formspree.io/forms/mjybbybr/submissions" target="_blank" rel="noopener" class="btn">Open Formspree Inbox →</a>
+      </div>
+      <table>
+        <thead><tr><th>Date</th><th>Name</th><th>Email / Phone</th><th>Topic / Destination</th><th>Message</th></tr></thead>
+        <tbody id="enq-tbody"></tbody>
+      </table>
+    </section>
+
+    <!-- TAB 4: BOT QUERIES -->
+    <section class="panel" id="tab-queries">
+      <div class="toolbar">
+        <h2 style="font-size:18px;font-weight:800">User Voice &amp; Chat Queries</h2>
+        <button type="button" class="btn btn-ghost" id="clear-queries">Clear Local Log</button>
+      </div>
+      <table>
+        <thead><tr><th>Time</th><th>Language</th><th>User Query</th><th>Page</th></tr></thead>
+        <tbody id="queries-tbody"></tbody>
+      </table>
+    </section>
+
+    <!-- TAB 5: REVIEWS -->
+    <section class="panel" id="tab-reviews">
+      <div class="toolbar">
+        <h2 style="font-size:18px;font-weight:800">Website Reviews Manager (4–5★ Public)</h2>
+        <button type="button" class="btn btn-ghost" id="clear-reviews">Clear Local Reviews</button>
+      </div>
+      <table>
+        <thead><tr><th>Date</th><th>Name &amp; Country</th><th>Stars</th><th>Comment</th><th>Action</th></tr></thead>
+        <tbody id="rev-tbody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    const BASE = 'https://zentrevo.github.io/';
+    const DEFAULT_KEYWORDS = [
+      { kw: 'maldives overwater villa vs beach villa which is better for honeymoon', url: 'blog/maldives-overwater-vs-beach-villa.html', target: 'tours/maldives-overwater-escape.html', status: 'Planned' },
+      { kw: 'how much does a 7 day swiss alps trip cost from india', url: 'blog/swiss-alps-trip-cost-from-india.html', target: 'tours/swiss-alps-retreat.html', status: 'Planned' },
+      { kw: 'santorini honeymoon itinerary 5 days best sunset spots', url: 'blog/santorini-honeymoon-5-day-itinerary.html', target: 'tours/santorini-honeymoon.html', status: 'Planned' },
+      { kw: 'japan 10 day itinerary tokyo kyoto mount fuji by shinkansen', url: 'blog/japan-10-day-shinkansen-itinerary.html', target: 'tours/japan-heritage-journey.html', status: 'Planned' },
+      { kw: 'schengen tourist visa documents checklist for indian citizens', url: 'blog/schengen-visa-checklist-india.html', target: 'visa/schengen-europe-visa.html', status: 'Planned' },
+      { kw: 'how long does japan tourist visa take to approve', url: 'blog/japan-tourist-visa-processing-time.html', target: 'visa/japan-visa.html', status: 'Planned' },
+      { kw: 'dubai 30 day tourist visa requirements and processing time', url: 'blog/dubai-30-day-tourist-visa-guide.html', target: 'visa/uae-dubai-visa.html', status: 'Planned' },
+      { kw: 'best time to visit ladakh by bike road conditions and permits', url: 'blog/ladakh-bike-trip-best-time-permits.html', target: 'destinations/ladakh.html', status: 'Planned' },
+      { kw: 'kerala backwaters houseboat vs resort which should you book', url: 'blog/kerala-houseboat-vs-resort.html', target: 'destinations/kerala-backwaters.html', status: 'Planned' },
+      { kw: 'udaipur vs jaipur which city is better for a 3 day trip', url: 'blog/udaipur-vs-jaipur-3-day-trip.html', target: 'destinations/udaipur.html', status: 'Planned' },
+      { kw: 'bali vs thailand which is cheaper and better for couples', url: 'blog/bali-vs-thailand-for-couples.html', target: 'tours/bali-cultural-retreat.html', status: 'Planned' },
+      { kw: 'vietnam 7 day itinerary hanoi ha long bay and da nang', url: 'blog/vietnam-7-day-itinerary.html', target: 'tours/vietnam-discovery-journey.html', status: 'Planned' }
+    ];
+
+    // PIN Lock (default 2026)
+    const lockScreen = document.getElementById('lock-screen');
+    if (sessionStorage.getItem('zt_admin_unlocked') === '1') lockScreen.style.display = 'none';
+    document.getElementById('pin-btn').addEventListener('click', () => {
+      if (document.getElementById('pin-input').value === '2026') {
+        sessionStorage.setItem('zt_admin_unlocked', '1');
+        lockScreen.style.display = 'none';
+      } else {
+        document.getElementById('pin-err').style.display = 'block';
+      }
+    });
+    document.getElementById('pin-input').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('pin-btn').click(); });
+    document.getElementById('lock-btn').addEventListener('click', () => {
+      sessionStorage.removeItem('zt_admin_unlocked');
+      location.reload();
+    });
+
+    // Tabs
+    document.querySelectorAll('.tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // Keywords
+    function getKeywords() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('zt_admin_keywords') || 'null');
+        return Array.isArray(saved) && saved.length ? saved : DEFAULT_KEYWORDS;
+      } catch (_) { return DEFAULT_KEYWORDS; }
+    }
+    function renderKeywords() {
+      const list = getKeywords();
+      document.getElementById('st-kw').textContent = String(list.length);
+      document.getElementById('kw-tbody').innerHTML = list.map(k => `
+        <tr>
+          <td><strong>${k.kw}</strong></td>
+          <td><a href="${BASE}${k.url}" target="_blank" rel="noopener">${BASE}${k.url}</a></td>
+          <td>${k.target ? `<a href="${BASE}${k.target}" target="_blank" rel="noopener">${k.target}</a>` : '-'}</td>
+          <td><span class="pill">${k.status || 'Planned'}</span></td>
+        </tr>
+      `).join('');
+    }
+    document.getElementById('kw-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const kw = document.getElementById('kw-text').value.trim();
+      const url = document.getElementById('kw-url').value.trim().replace(/^\/+/, '');
+      const target = document.getElementById('kw-target').value.trim().replace(/^\/+/, '');
+      const list = getKeywords().slice();
+      list.unshift({ kw, url, target, status: 'Planned' });
+      localStorage.setItem('zt_admin_keywords', JSON.stringify(list));
+      e.target.reset();
+      renderKeywords();
+    });
+    document.getElementById('export-kw').addEventListener('click', () => {
+      const rows = [['Keyword', 'Blog URL', 'Target Page', 'Status']].concat(getKeywords().map(k => [k.kw, BASE + k.url, k.target ? BASE + k.target : '', k.status]));
+      const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+      a.download = 'zentrevo-keywords.csv';
+      a.click();
+    });
+    renderKeywords();
+
+    // All Live Pages
+    let allPages = [];
+    fetch('search-index.json').then(r => r.json()).then(data => {
+      allPages = Array.isArray(data) ? data : [];
+      document.getElementById('st-pages').textContent = String(allPages.length);
+      renderPages();
+    }).catch(() => {});
+
+    function renderPages() {
+      const q = (document.getElementById('page-search').value || '').toLowerCase();
+      const t = document.getElementById('page-type').value;
+      const filtered = allPages.filter(p => {
+        const matchQ = !q || p.title.toLowerCase().includes(q) || p.url.toLowerCase().includes(q);
+        const matchT = t === 'all' || (p.type || '').toLowerCase() === t || p.url.startsWith(t + '/');
+        return matchQ && matchT;
+      });
+      document.getElementById('pages-tbody').innerHTML = filtered.map(p => `
+        <tr>
+          <td><strong>${p.title}</strong></td>
+          <td><span class="pill">${p.type || 'page'}</span></td>
+          <td><a href="${BASE}${p.url}" target="_blank" rel="noopener">${BASE}${p.url}</a></td>
+        </tr>
+      `).join('');
+    }
+    document.getElementById('page-search').addEventListener('input', renderPages);
+    document.getElementById('page-type').addEventListener('change', renderPages);
+
+    // Enquiries, Bot Queries & Reviews
+    function renderActivity() {
+      const enqs = JSON.parse(localStorage.getItem('zt_admin_enquiries') || '[]');
+      document.getElementById('st-enq').textContent = String(enqs.length);
+      document.getElementById('enq-tbody').innerHTML = enqs.length ? enqs.map(e => `
+        <tr><td>${e.date || ''}</td><td><strong>${e.name || ''}</strong></td><td>${e.email || ''} ${e.phone || ''}</td><td>${e.topic || ''}</td><td>${e.message || ''}</td></tr>
+      `).join('') : '<tr><td colspan="5" style="color:#6b7280">No local enquiries captured in this browser yet. Check Formspree Inbox above for all live visitor submissions.</td></tr>';
+
+      const qs = JSON.parse(localStorage.getItem('zt_admin_queries') || '[]');
+      document.getElementById('st-bot').textContent = String(qs.length);
+      document.getElementById('queries-tbody').innerHTML = qs.length ? qs.map(q => `
+        <tr><td>${q.date || ''}</td><td><span class="pill">${q.lang || 'en'}</span></td><td>${q.query || ''}</td><td>${q.page || ''}</td></tr>
+      `).join('') : '<tr><td colspan="4" style="color:#6b7280">No bot queries logged yet.</td></tr>';
+
+      const revs = JSON.parse(localStorage.getItem('zt_user_reviews') || '[]');
+      document.getElementById('st-rev').textContent = String(revs.length);
+      document.getElementById('rev-tbody').innerHTML = revs.length ? revs.map((r, idx) => `
+        <tr>
+          <td>${r.date || ''}</td>
+          <td><strong>${r.name || ''}</strong> · ${r.country || 'Worldwide'}</td>
+          <td style="color:#f59e0b;font-weight:700">${'★'.repeat(r.stars || 5)}</td>
+          <td>${r.comment || ''}</td>
+          <td><button type="button" class="btn btn-ghost" style="padding:4px 10px;font-size:12px" onclick="deleteRev(${idx})">Remove</button></td>
+        </tr>
+      `).join('') : '<tr><td colspan="5" style="color:#6b7280">No saved reviews yet.</td></tr>';
+    }
+    window.deleteRev = function (idx) {
+      const revs = JSON.parse(localStorage.getItem('zt_user_reviews') || '[]');
+      revs.splice(idx, 1);
+      localStorage.setItem('zt_user_reviews', JSON.stringify(revs));
+      renderActivity();
+    };
+    document.getElementById('clear-queries').addEventListener('click', () => { localStorage.removeItem('zt_admin_queries'); renderActivity(); });
+    document.getElementById('clear-reviews').addEventListener('click', () => { localStorage.removeItem('zt_user_reviews'); renderActivity(); });
+    renderActivity();
+  </script>
+</body>
+</html>

@@ -500,6 +500,11 @@
     const query = q.trim();
     if (!query) return;
     addMessage(query, 'user');
+    try {
+      const logs = JSON.parse(localStorage.getItem('zt_admin_queries') || '[]');
+      logs.unshift({ date: new Date().toLocaleString(), lang: currentLang, query: query, page: pageTopic });
+      localStorage.setItem('zt_admin_queries', JSON.stringify(logs.slice(0, 50)));
+    } catch (_) {}
     const ql = query.toLowerCase();
 
     const data = await loadIndex();

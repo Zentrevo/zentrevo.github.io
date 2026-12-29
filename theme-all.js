@@ -75,6 +75,12 @@
       btn.disabled = true;
       btn.textContent = 'Sending...';
       status.style.display = 'none';
+      try {
+        const fdObj = Object.fromEntries(new FormData(form).entries());
+        const enqs = JSON.parse(localStorage.getItem('zt_admin_enquiries') || '[]');
+        enqs.unshift({ date: new Date().toLocaleString(), name: fdObj.name || '', email: fdObj.email || '', phone: fdObj.phone || '', topic: fdObj.page_topic || pageTopic, message: fdObj.message || '' });
+        localStorage.setItem('zt_admin_enquiries', JSON.stringify(enqs.slice(0, 50)));
+      } catch (_) {}
       fetch('https://formspree.io/f/mjybbybr', {
         method: 'POST',
         body: new FormData(form),
