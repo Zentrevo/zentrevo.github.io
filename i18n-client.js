@@ -111,43 +111,34 @@
   }
 
   function mountSwitcher() {
-    if (document.getElementById('zt-lang-switcher')) return;
+    if (document.getElementById('zt-nav-lang-pill')) return;
     if (!document.getElementById('zt-lang-anim-style')) {
       const st = document.createElement('style');
       st.id = 'zt-lang-anim-style';
       st.textContent = `
         @keyframes ztPillPulse {
-          0%, 100% { box-shadow: 0 6px 20px rgba(243,112,34,0.18), 0 2px 8px rgba(0,0,0,0.08); transform: translateY(0); }
-          50% { box-shadow: 0 10px 26px rgba(243,112,34,0.32), 0 4px 12px rgba(0,0,0,0.1); transform: translateY(-2px); }
+          0%, 100% { box-shadow: 0 3px 10px rgba(243,112,34,0.14); }
+          50% { box-shadow: 0 6px 16px rgba(243,112,34,0.28); }
         }
         @keyframes ztDotSpin {
           0% { transform: scale(1) rotate(0deg); }
-          50% { transform: scale(1.22) rotate(180deg); }
+          50% { transform: scale(1.2) rotate(180deg); }
           100% { transform: scale(1) rotate(360deg); }
         }
-        #zt-lang-switcher {
-          position: fixed;
-          left: 18px;
-          bottom: 22px;
-          z-index: 500;
-          background: rgba(255,255,255,0.97);
-          backdrop-filter: blur(10px);
-          border: 1.5px solid rgba(243,112,34,0.35);
-          border-radius: 999px;
-          padding: 7px 14px;
-          display: flex;
+        .zt-nav-lang-pill {
+          display: inline-flex;
           align-items: center;
-          gap: 8px;
+          gap: 6px;
+          background: #ffffff;
+          border: 1.5px solid rgba(243,112,34,0.38);
+          border-radius: 999px;
+          padding: 5px 11px;
           animation: ztPillPulse 3.6s ease-in-out infinite;
-          transition: transform 0.25s ease, border-color 0.25s ease;
+          flex-shrink: 0;
         }
-        #zt-lang-switcher:hover {
-          border-color: #f37022;
-          transform: translateY(-3px) scale(1.03);
-        }
-        #zt-lang-switcher .zt-anim-badge {
-          width: 14px;
-          height: 14px;
+        .zt-nav-lang-pill .zt-anim-badge {
+          width: 13px;
+          height: 13px;
           display: inline-flex;
           align-items: center;
           justify-content: center;
@@ -155,25 +146,32 @@
           animation: ztDotSpin 5s linear infinite;
           flex-shrink: 0;
         }
-        #zt-lang-switcher select {
+        .zt-nav-lang-pill select {
           border: none;
           background: transparent;
           font-family: 'Playfair Display', Georgia, serif;
           font-weight: 700;
-          font-size: 13.5px;
-          letter-spacing: 0.03em;
+          font-size: 13px;
           color: #111317;
           cursor: pointer;
           outline: none;
-          padding-right: 4px;
+          padding-right: 2px;
+        }
+        @media (max-width: 768px) {
+          .zt-nav-lang-pill { padding: 4px 7px; gap: 4px; }
+          .zt-nav-lang-pill select { font-size: 11.5px; max-width: 68px; }
         }
       `;
       document.head.appendChild(st);
     }
 
-    const sw = document.createElement('div');
-    sw.id = 'zt-lang-switcher';
-    sw.innerHTML = '<span class="zt-anim-badge" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"/></svg></span>';
+    const navActions = document.querySelector('.site-header .nav-actions, header .nav-actions');
+    if (!navActions) return;
+
+    const pill = document.createElement('div');
+    pill.id = 'zt-nav-lang-pill';
+    pill.className = 'zt-nav-lang-pill';
+    pill.innerHTML = '<span class="zt-anim-badge" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"/></svg></span>';
 
     const select = document.createElement('select');
     select.setAttribute('aria-label', 'Select language');
@@ -194,8 +192,8 @@
       if (!path.startsWith('/')) path = '/' + path;
       window.location.href = (target === 'en') ? path : ('/' + target + path);
     });
-    sw.appendChild(select);
-    document.body.appendChild(sw);
+    pill.appendChild(select);
+    navActions.insertBefore(pill, navActions.firstChild);
   }
 
   // Fast bulk translator: packs up to 1,600 chars per HTTP request with separator
@@ -523,7 +521,10 @@
           <div class="zt-f-address">+91 8619928710 &nbsp;·&nbsp; zentrevo.official@outlook.com</div>
           <div class="zt-f-lang-box">
             <span>Language</span>
-            <select class="zt-f-lang-select" aria-label="Footer language selector">${langOptions}</select>
+            <div class="zt-nav-lang-pill">
+              <span class="zt-anim-badge" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"/></svg></span>
+              <select class="zt-f-lang-select" aria-label="Footer language selector">${langOptions}</select>
+            </div>
           </div>
         </div>
         <div class="zt-f-cols">

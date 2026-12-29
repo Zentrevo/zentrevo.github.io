@@ -562,8 +562,10 @@ footer a:hover, .site-footer a:hover { color: #f37022 !important; }
   .zt-anim-footer { padding: 34px 16px 76px !important; }
 }
 @media (max-width: 480px) {
-  .site-header .brand-logo { font-size: 19px !important; }
-  .site-header .brand-logo img { width: 28px !important; height: 28px !important; margin-right: 8px !important; }
-  .site-header .btn-nav-cta { padding: 7px 11px !important; font-size: 12px !important; }
+  .site-header .brand-logo { font-size: 16px !important; }
+  .site-header .brand-logo img { width: 24px !important; height: 24px !important; margin-right: 6px !important; }
+  .site-header .nav-actions { gap: 6px !important; }
+  .site-header .icon-btn, .site-header .mobile-menu-btn { width: 34px !important; height: 34px !important; }
+  .site-header .btn-nav-cta { display: none !important; }
   .guide-hero h1, .blog-hero h1, .page-header .sec-title { font-size: 26px !important; }
 }

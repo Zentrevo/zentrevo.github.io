@@ -61,9 +61,10 @@
 
   const h1El = document.querySelector('h1');
   const pageTopic = h1El ? h1El.textContent.trim().replace(/\s+/g, ' ') : 'Zentrevo Travel';
+  const normPath = window.location.pathname.replace(/^\/(af|ar|bn|fr|de|pt|ro|ru|es|tr|ms)(?=\/|$)/, '') || '/';
 
   let indexCache = null;
-  let voiceEnabled = true;
+  let voiceEnabled = localStorage.getItem('zt_voice_muted') !== '1';
 
   function loadIndex() {
     if (indexCache) return Promise.resolve(indexCache);
@@ -138,12 +139,12 @@
     #zt-bot-toast {
       position: fixed;
       right: 22px;
-      bottom: 142px;
+      bottom: 146px;
       z-index: 519;
-      max-width: 280px;
+      max-width: 300px;
       background: #111317;
       color: #fff;
-      padding: 11px 14px;
+      padding: 12px 34px 12px 14px;
       border-radius: 14px;
       font-family: Inter, system-ui, sans-serif;
       font-size: 12.5px;
@@ -152,14 +153,30 @@
       cursor: pointer;
       display: none;
     }
+    #zt-bot-toast-close {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
     #zt-bot-panel {
       position: fixed;
       right: 22px;
       bottom: 148px;
       width: 360px;
-      max-width: calc(100vw - 28px);
-      height: 500px;
-      max-height: calc(100vh - 170px);
+      max-width: calc(100vw - 24px);
+      height: 490px;
+      max-height: calc(100dvh - 170px);
       background: #ffffff;
       border: 1px solid #e5e7eb;
       border-radius: 20px;
@@ -169,6 +186,23 @@
       flex-direction: column;
       overflow: hidden;
       font-family: Inter, system-ui, sans-serif;
+    }
+    @media (max-width: 640px) {
+      #zt-bot-panel {
+        left: 10px !important;
+        right: 10px !important;
+        bottom: 128px !important;
+        width: auto !important;
+        max-width: none !important;
+        height: 68dvh !important;
+        max-height: calc(100dvh - 144px) !important;
+      }
+      #zt-bot-toast {
+        left: 12px !important;
+        right: 12px !important;
+        bottom: 128px !important;
+        max-width: none !important;
+      }
     }
     #zt-bot-panel.open { display: flex; }
     .zt-bot-head {
@@ -325,7 +359,10 @@
   const root = document.createElement('div');
   root.id = 'zt-bot-root';
   root.innerHTML = `
-    <div id="zt-bot-toast"><strong>${persona.name}:</strong> ${greetingText}</div>
+    <div id="zt-bot-toast">
+      <button type="button" id="zt-bot-toast-close" title="Mute voice &amp; dismiss" aria-label="Mute voice and dismiss">✕</button>
+      <strong>${persona.name}:</strong> ${greetingText}
+    </div>
     <button id="zt-bot-fab" type="button" aria-label="${persona.ask}">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
       <span>${persona.ask}</span>
@@ -334,7 +371,7 @@
       <div class="zt-bot-head">
         <div class="zt-bot-title"><span class="zt-bot-dot"></span> ${persona.name} · Zentrevo Guide</div>
         <div class="zt-bot-actions">
-          <button type="button" class="zt-bot-icon-btn" id="zt-bot-voice-toggle" title="Toggle female voice">
+          <button type="button" class="zt-bot-icon-btn" id="zt-bot-voice-toggle" title="Mute / Unmute voice" style="opacity:${voiceEnabled ? '1' : '0.45'}">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
           </button>
           <button type="button" class="zt-bot-icon-btn" id="zt-bot-close" aria-label="Close">
@@ -375,16 +412,17 @@
   const input = document.getElementById('zt-bot-input');
   const micBtn = document.getElementById('zt-bot-mic');
 
-  // Proactive greeting: Karthi talks first on page open (and on first gesture if browser blocks autoplay)
-  const greetKey = 'zt_karthi_greeted_' + window.location.pathname;
-  if (!sessionStorage.getItem(greetKey)) {
-    sessionStorage.setItem(greetKey, '1');
+  // Proactive greeting: explain a page ONCE per page, never on reload, and skip if returning from thank-you/review
+  const explainedKey = 'zt_explained_' + normPath;
+  const returningFromReview = document.referrer.includes('thank-you.html') || localStorage.getItem('zt_review_submitted') === '1';
+  if (voiceEnabled && !isThankYou && !returningFromReview && !localStorage.getItem(explainedKey)) {
+    localStorage.setItem(explainedKey, '1');
     toast.style.display = 'block';
     setTimeout(() => { toast.style.display = 'none'; }, 9000);
 
     let spokeGreet = false;
     function triggerGreetVoice() {
-      if (spokeGreet) return;
+      if (spokeGreet || !voiceEnabled) return;
       spokeGreet = true;
       speak(greetingText);
     }
@@ -394,11 +432,20 @@
     });
   }
 
+  document.getElementById('zt-bot-toast-close').addEventListener('click', (e) => {
+    e.stopPropagation();
+    voiceEnabled = false;
+    try { localStorage.setItem('zt_voice_muted', '1'); } catch (_) {}
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    voiceBtn.style.opacity = '0.45';
+    toast.style.display = 'none';
+  });
+
   toast.addEventListener('click', () => {
     toast.style.display = 'none';
     panel.classList.add('open');
     loadIndex();
-    speak(greetingText);
+    if (voiceEnabled) speak(greetingText);
   });
 
   function addMessage(text, who, links) {
@@ -422,8 +469,8 @@
     msgs.scrollTop = msgs.scrollHeight;
   }
 
-  // Scroll-to-bottom review prompt -> redirects to thank-you.html
-  if (!isThankYou) {
+  // Scroll-to-bottom review prompt -> redirects to thank-you.html (skip if already reviewed or returning from review)
+  if (!isThankYou && localStorage.getItem('zt_review_submitted') !== '1') {
     let reviewPrompted = sessionStorage.getItem('zt_review_prompted') === '1';
     window.addEventListener('scroll', function () {
       if (reviewPrompted) return;
@@ -468,6 +515,7 @@
         });
 
         revDiv.querySelector('#zt-rev-submit').addEventListener('click', () => {
+          try { localStorage.setItem('zt_review_submitted', '1'); } catch (_) {}
           const revName = (revDiv.querySelector('#zt-rev-name').value || '').trim() || 'Verified Traveller';
           const revCountry = (revDiv.querySelector('#zt-rev-country').value || '').trim() || 'Worldwide';
           const revComment = (revDiv.querySelector('#zt-rev-comment').value || '').trim() || 'Smooth, thoughtful travel planning on Zentrevo!';
@@ -548,6 +596,7 @@
   closeBtn.addEventListener('click', () => panel.classList.remove('open'));
   voiceBtn.addEventListener('click', () => {
     voiceEnabled = !voiceEnabled;
+    try { localStorage.setItem('zt_voice_muted', voiceEnabled ? '0' : '1'); } catch (_) {}
     voiceBtn.style.opacity = voiceEnabled ? '1' : '0.45';
     if (!voiceEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
   });

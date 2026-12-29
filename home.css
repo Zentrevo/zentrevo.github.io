@@ -1863,8 +1863,11 @@ button { font-family: inherit; cursor: pointer; }
   .ty-nav-tab { min-width: 100%; }
 }
 @media (max-width: 480px) {
-  .brand-logo { font-size: 19px; }
-  .brand-logo img { width: 28px; height: 28px; margin-right: 8px; }
+  .brand-logo { font-size: 16px; }
+  .brand-logo img { width: 24px; height: 24px; margin-right: 6px; }
+  .nav-actions { gap: 6px; }
+  .icon-btn, .mobile-menu-btn { width: 34px; height: 34px; }
+  .btn-nav-cta { display: none; }
   .hero-center h1 { font-size: 27px; }
   .sec-h2 { font-size: 22px; }
   .exp-card { flex: 0 0 82vw; height: 330px; }
